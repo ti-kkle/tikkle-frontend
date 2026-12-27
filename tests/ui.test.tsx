@@ -61,7 +61,7 @@ describe('shared modal keyboard behavior', () => {
     render(<DialogHarness/>);
     const trigger = screen.getByRole('button', {name: 'Open copy'});
     trigger.focus(); fireEvent.click(trigger);
-    const field = screen.getByRole('textbox', {name: '스냅샷 링크'});
+    const field = screen.getByRole('textbox', {name: '만다라트 공유 링크'});
     const close = screen.getByRole('button', {name: '닫기'});
     expect(document.activeElement).toBe(field);
     expect(document.getElementById('app')?.inert).toBe(true);
@@ -79,9 +79,23 @@ describe('shared modal keyboard behavior', () => {
 });
 
 describe('editor and shared snapshot integration', () => {
+  it('starts in full view, lists full before sector and uses a neutral empty sector name', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko'})));
+    render(<MandalartApp/>);
+    const switcher = screen.getByRole('group', {name: '보기 방식'});
+    expect([...switcher.querySelectorAll('button')].map(button => button.textContent)).toEqual(['전체', '영역']);
+    expect(screen.getByRole('button', {name: '전체'}).getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelectorAll('.cell')).toHaveLength(81);
+    fireEvent.click(screen.getByRole('button', {name: '영역'}));
+    expect(document.querySelectorAll('.cell')).toHaveLength(9);
+    expect(screen.getByRole('button', {name: '영역 1'})).toBeDefined();
+    expect(screen.queryByRole('button', {name: '건강'})).toBeNull();
+  });
+
   it('saves multiline input immediately and skips the central title during navigation', async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko'})));
     render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '영역'}));
     const cell = document.querySelector<HTMLButtonElement>('[data-cell="0,3"]')!;
     cell.focus(); fireEvent.click(cell);
     const field = screen.getByRole('textbox');

@@ -43,7 +43,7 @@ function EditorApp({store, update, updateYear, blocked, error, snapshot, invalid
   const t = useTranslations();
   const [year, setYear] = useState(() => snapshot?.year || new Date().getFullYear());
   const [sector, setSector] = useState(0);
-  const [full, setFull] = useState(Boolean(snapshot));
+  const [full, setFull] = useState(true);
   const [target, setTarget] = useState<EditorTarget | null>(null);
   const {popup, closePopup, togglePopup} = useEditorPopover();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -65,7 +65,7 @@ function EditorApp({store, update, updateYear, blocked, error, snapshot, invalid
   function chooseYear(next: number) {setYear(Math.max(1, Math.min(9999, next))); closePopup();}
   function moveSector(direction: -1 | 1) {setSector(current => (current + direction + 9) % 9); closePopup();}
   const sectorTitle = fullView ? t('all_goals') : sector === 4 ? String(year)
-    : getCell(data, sector, 4).text || (sector === 0 ? t('health') : `${t('sector')} ${sector + 1}`);
+    : getCell(data, sector, 4).text || `${t('sector')} ${sector + 1}`;
   const alertKey = blocked ? 'storage_unavailable' : error === 'write'
     ? 'storage_is_full_export_your_goals' : invalidShare ? 'invalid_share_link' : null;
 
@@ -74,21 +74,23 @@ function EditorApp({store, update, updateYear, blocked, error, snapshot, invalid
       {alertKey && <p className="storage-alert" role="alert">{t(alertKey)}</p>}
       <MandalartHeader year={year} title={data.title} years={store.years} readOnly={readOnly} popup={popup}
         onYear={chooseYear} onTitle={() => openEditor('annual')} onToggle={togglePopup}/>
+      <div className="board-workspace">
       {!wide && <div className="board-toolbar"><div className="sector-navigation">
         <button className="sector-title" disabled={full || sector === 4} onClick={() => openEditor({group: sector, index: 4})}>{sectorTitle}</button>
       </div><div className="view-switch" role="group" aria-label={t('view_mode')}>
-        <button aria-pressed={!full} onClick={() => {setFull(false); closePopup();}}>{t('sector_view')}</button>
         <button aria-pressed={full} onClick={() => {setFull(true); closePopup();}}>{t('full_view')}</button>
+        <button aria-pressed={!full} onClick={() => {setFull(false); closePopup();}}>{t('sector_view')}</button>
       </div></div>}
       <GoalGrid data={data} year={year} full={fullView} sector={sector} onSwipe={moveSector} onCell={(group, index) => {
         if (fullView && !wide) {setSector(group); setFull(false); closePopup();}
         else openEditor({group, index});
       }}/>
-      {!fullView && <div className="grid-footer"><div className="sector-pagination nav-control">
+      {!wide && <div className="grid-footer" aria-hidden={fullView || undefined}>{!fullView && <div className="sector-pagination nav-control">
         <ArrowButton direction="previous" label={t('previous_sector')} onClick={() => moveSector(-1)}/>
         <span className="sector-position nav-value" role="status" aria-live="polite" aria-atomic="true">{sector + 1} / 9</span>
         <ArrowButton direction="next" label={t('next_sector')} onClick={() => moveSector(1)}/>
-      </div></div>}
+      </div>}</div>}
+      </div>
       {snapshot && <button className="shared-exit mt-4 text-sm text-neutral-500 underline" onClick={() => {location.hash = '';}}>{t('create_own')}</button>}
       {popup === 'settings' && <SettingsPopover store={store} palette={data.palette} readOnly={readOnly}
         onLocale={locale => update(current => ({...current, locale}))} onTheme={theme => update(current => ({...current, theme}))}

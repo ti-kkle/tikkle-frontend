@@ -10,7 +10,9 @@ export function useAppearance(locale: Locale, theme: Theme) {
     function apply() {
       const dark = theme === 'dark' || (theme === 'system' && media.matches);
       document.body.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('dark', dark);
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1c1c1e' : '#f9f9f9');
     }
     apply();
     media.addEventListener('change', apply);

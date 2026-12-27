@@ -18,5 +18,5 @@ export function Toast({notice, onDismiss}: {notice: Notice; onDismiss: () => voi
     const timer = setTimeout(onDismiss, 4200);
     return () => clearTimeout(timer);
   }, [notice.serial, onDismiss]);
-  return <div id="toast" className="show" role="status" aria-live="polite">{t(notice.key)}</div>;
+  return <div id="toast" className={`show${notice.key === 'snapshot_link_copied' ? ' toast-compact' : ''}`} role="status" aria-live="polite">{t(notice.key)}</div>;
 }

@@ -19,7 +19,7 @@ export async function exportPNG(year:number,data:YearData,fallbackTitle:string):
       if(ch==='\n'||ctx.measureText(line+ch).width>cs-18){lines.push(line);line=ch==='\n'?'':ch;}else line+=ch;
     }if(line)lines.push(line);lines.slice(0,5).forEach((l,j)=>ctx.fillText(l,x+cs/2,y+cs/2+(j-(Math.min(lines.length,5)-1)/2)*28+8));
   }
-  ctx.textAlign='left';ctx.font='22px Arial';ctx.fillStyle='#888';ctx.fillText('tikkle',100,2010);
+  ctx.textAlign='left';ctx.font='22px Arial';ctx.fillStyle='#888';ctx.fillText(`© ${new Date().getFullYear()} tikkle`,100,2010);
   const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Export failed')),'image/png'));
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`mandalart-${year}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
