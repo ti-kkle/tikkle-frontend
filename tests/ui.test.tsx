@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {act, cleanup, fireEvent, render, renderHook, screen, waitFor} from '@testing-library/react';
+import {useState} from 'react';
+import {NextIntlClientProvider} from 'next-intl';
+import ko from '../messages/ko.json';
+import {CopyLinkDialog} from '../src/features/sharing/copy-link-dialog';
+import {MandalartApp} from '../src/features/mandalart/components/mandalart-app';
+import {useMandalartStorage} from '../src/features/mandalart/hooks/use-mandalart-storage';
+import {useSharedSnapshot} from '../src/features/sharing/use-shared-snapshot';
+import {encodeSnapshot} from '../src/features/sharing/snapshot';
+import {createYear, setCell} from '../src/features/mandalart/model/mandalart';
+import {migrateStorage} from '../src/features/mandalart/storage/migrate';
+import {STORAGE_KEY} from '../src/features/mandalart/storage/local';
+
+beforeEach(() => {
+  localStorage.clear();
+  history.replaceState(null, '', '/');
+  vi.stubGlobal('matchMedia', vi.fn(() => ({matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn()})));
+});
+afterEach(() => {cleanup(); vi.unstubAllGlobals();});
+
+describe('browser storage subscription', () => {
+  it('updates every mounted consumer after local edits and remote deletion', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({years: {2027: createYear()}})));
+    const first = renderHook(() => useMandalartStorage());
+    const second = renderHook(() => useMandalartStorage());
+    act(() => first.result.current.updateYear(2027, year => ({...year, title: 'Shared state'})));
+    expect(second.result.current.store?.years[2027].title).toBe('Shared state');
+    act(() => {
+      localStorage.removeItem(STORAGE_KEY);
+      window.dispatchEvent(new StorageEvent('storage', {key: STORAGE_KEY, newValue: null, storageArea: localStorage}));
+    });
+    expect(first.result.current.store?.years).toEqual({});
+    expect(second.result.current.store?.years).toEqual({});
+  });
+
+  it('handles localStorage.clear events and ignores sessionStorage events', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({years: {2027: createYear()}})));
+    const {result} = renderHook(() => useMandalartStorage());
+    act(() => window.dispatchEvent(new StorageEvent('storage', {key: STORAGE_KEY, newValue: null, storageArea: sessionStorage})));
+    expect(result.current.store?.years[2027]).toBeDefined();
+    act(() => {
+      localStorage.clear();
+      window.dispatchEvent(new StorageEvent('storage', {key: null, storageArea: localStorage}));
+    });
+    expect(result.current.store?.years).toEqual({});
+  });
+});
+
+function DialogHarness() {
+  const [open, setOpen] = useState(false);
+  return <NextIntlClientProvider locale="ko" messages={ko} timeZone="Asia/Seoul">
+    <div id="app"><button onClick={() => setOpen(true)}>Open copy</button></div>
+    {open && <CopyLinkDialog url="https://example.test/#share=test" onClose={() => setOpen(false)}/>}
+  </NextIntlClientProvider>;
+}
+
+describe('shared modal keyboard behavior', () => {
+  it('focuses the field, traps Tab, makes background inert and restores focus after Escape', async () => {
+    render(<DialogHarness/>);
+    const trigger = screen.getByRole('button', {name: 'Open copy'});
+    trigger.focus(); fireEvent.click(trigger);
+    const field = screen.getByRole('textbox', {name: '스냅샷 링크'});
+    const close = screen.getByRole('button', {name: '닫기'});
+    expect(document.activeElement).toBe(field);
+    expect(document.getElementById('app')?.inert).toBe(true);
+    fireEvent.keyDown(field, {key: 'Tab', shiftKey: true});
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, {key: 'Tab'});
+    expect(document.activeElement).toBe(field);
+    fireEvent.keyDown(field, {key: 'Escape', isComposing: true});
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    fireEvent.keyDown(field, {key: 'Escape'});
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect(document.getElementById('app')?.inert).toBe(false);
+  });
+});
+
+describe('editor and shared snapshot integration', () => {
+  it('saves multiline input immediately and skips the central title during navigation', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko'})));
+    render(<MandalartApp/>);
+    const cell = document.querySelector<HTMLButtonElement>('[data-cell="0,3"]')!;
+    cell.focus(); fireEvent.click(cell);
+    const field = screen.getByRole('textbox');
+    fireEvent.change(field, {target: {value: '한글 입력\n두 번째 줄'}});
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.years[new Date().getFullYear()].sectors[0].items[3].text).toBe('한글 입력\n두 번째 줄');
+    fireEvent.click(screen.getByRole('button', {name: '다음 칸'}));
+    expect(screen.getByText('6 / 9')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', {name: '완료'}));
+    await waitFor(() => expect(document.activeElement).toBe(cell));
+  });
+
+  it('switches shared URLs without importing shared data into personal storage', () => {
+    const raw = JSON.stringify(migrateStorage({years: {2026: createYear()}}));
+    localStorage.setItem(STORAGE_KEY, raw);
+    const {result} = renderHook(() => useSharedSnapshot());
+    const data = setCell(createYear(), 0, 0, 'Read only');
+    act(() => {
+      history.replaceState(null, '', `/#share=${encodeSnapshot(2027, data)}`);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(result.current.snapshot?.year).toBe(2027);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+    act(() => {history.replaceState(null, '', '/'); window.dispatchEvent(new HashChangeEvent('hashchange'));});
+    expect(result.current.snapshot).toBeNull();
+  });
+});

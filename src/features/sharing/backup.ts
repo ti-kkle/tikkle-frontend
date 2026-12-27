@@ -1,0 +1,30 @@
+import {z} from 'zod';
+import {migrateStorage} from '../mandalart/storage/migrate';
+import {yearSchema} from '../mandalart/model/schemas';
+import type {StoredState} from '../mandalart/model/types';
+
+const backupSchema = z.object({
+  version: z.literal(2),
+  years: z.record(z.string().regex(/^[1-9]\d{0,3}$/), yearSchema),
+  locale: z.enum(['ko', 'en']), theme: z.enum(['light', 'dark', 'system'])
+});
+
+export function parseBackup(text: string): StoredState {
+  if (text.length > 5_000_000) throw new Error('Backup too large');
+  return migrateStorage(backupSchema.parse(JSON.parse(text)));
+}
+
+// Preserve existing years when a backup contains an overlapping year.
+export function mergeBackup(current: StoredState, incoming: StoredState): StoredState {
+  return {...current, years: {...incoming.years, ...current.years}};
+}
+
+export function downloadBackup(store: StoredState): void {
+  const blob = new Blob([JSON.stringify(store, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `mandalart-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

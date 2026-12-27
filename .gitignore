@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+
+# Deployment metadata, credentials, and local logs
+.vercel/
+.aws/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+
+# User data exports
+mandalart-backup-*.json
+
+# Local development notes and agent configuration
+/PROGRESS.md
+/AGENTS.md
+/.agents/
+/.codex/

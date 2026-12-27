@@ -1,0 +1,59 @@
+'use client';
+
+import {useEffect, useRef, type CSSProperties} from 'react';
+import {useTranslations} from 'next-intl';
+import {ArrowButton} from '@/components/ui/arrow-button';
+import {Modal} from '@/components/ui/modal';
+import {adjacentCell, canComplete, getCell} from '../model/mandalart';
+import type {EditorTarget, YearData} from '../model/types';
+
+interface Props {
+  target: EditorTarget;
+  data: YearData;
+  onText: (value: string) => void;
+  onToggle: () => void;
+  onNavigate: (target: EditorTarget) => void;
+  onClose: () => void;
+  style?: CSSProperties;
+}
+
+export function GoalEditor({target, data, onText, onToggle, onNavigate, onClose, style}: Props) {
+  const t = useTranslations();
+  const field = useRef<HTMLTextAreaElement>(null);
+  const annual = target === 'annual';
+  const item = annual ? {text: data.title, done: false} : getCell(data, target.group, target.index);
+  const action = !annual && target.group !== 4 && target.index !== 4;
+  const title = annual ? t('goals_for_the_year') : action
+    ? `${getCell(data, target.group, 4).text || t('sector')} · ${t('action_item')}`
+    : t('sector_title');
+  const previous = annual ? null : adjacentCell(target, -1);
+  const next = annual ? null : adjacentCell(target, 1);
+  const identity = annual ? 'annual' : `${target.group}-${target.index}`;
+
+  useEffect(() => {
+    field.current?.focus({preventScroll: true});
+    field.current?.setSelectionRange(field.current.value.length, field.current.value.length);
+  }, [identity]);
+
+  return <Modal variant="sheet" labelledBy="editor-title" initialFocus={field} onClose={onClose} style={style}>
+      <div className="sheet-handle" aria-hidden="true"/>
+      <header className="sheet-header"><h2 id="editor-title">{title}</h2>
+        <button className="sheet-close" aria-label={t('close')} onClick={onClose}>×</button>
+      </header>
+      <textarea ref={field} className="sheet-input" maxLength={160} rows={3} value={item.text}
+        aria-label={title} placeholder={t(annual ? 'core_goal_hint' : action ? 'action_item_hint' : 'sector_title_hint')}
+        onChange={event => onText(event.target.value)}/>
+      {action && <div className="completion-control"><span>{t('achieved')}</span>
+        <button className="completion-switch" role="switch" aria-label={t('achieved')} aria-checked={item.done}
+          disabled={!canComplete(target.group, target.index, item.text)}
+          onPointerDown={event => event.preventDefault()} onClick={onToggle}><i/></button>
+      </div>}
+      <footer className="sheet-footer"><div className="sheet-meta nav-control">
+        {!annual && <><ArrowButton direction="previous" label={t('previous_cell')} disabled={!previous}
+          onPointerDown={event => event.preventDefault()} onClick={() => previous && onNavigate(previous)}/>
+          <span className="input-position nav-value" aria-live="polite" aria-atomic="true">{target.index + 1} / 9</span>
+          <ArrowButton direction="next" label={t('next_cell')} disabled={!next}
+            onPointerDown={event => event.preventDefault()} onClick={() => next && onNavigate(next)}/></>}
+      </div><button className="sheet-done" onClick={onClose}>{t('done')}</button></footer>
+  </Modal>;
+}
