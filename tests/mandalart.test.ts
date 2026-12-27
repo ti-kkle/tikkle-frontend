@@ -66,6 +66,14 @@ describe('goals', () => {
 });
 
 describe('snapshots and backups', () => {
+  it('omits empty cells and repeated keys while retaining existing v2 links', () => {
+    const data = setCell(createYear(), 0, 0, '매일 걷기');
+    const old = btoa(Array.from(new TextEncoder().encode(JSON.stringify({year: 2027, data})), c => String.fromCharCode(c)).join(''));
+    const compact = encodeSnapshot(2027, data);
+    expect(compact.length).toBeLessThan(old.length / 4);
+    expect(decodeSnapshot(`#share=${old}`)?.data).toEqual(decodeSnapshot(`#share=${compact}`)?.data);
+  });
+
   it('round trips Unicode, multiline content and completion without sharing user settings', () => {
     const data = toggleGoal(setCell(createYear(), 0, 0, '한글 🎯\n둘째 줄'), 0, 0);
     const decoded = decodeSnapshot(`#share=${encodeSnapshot(2027, data)}`);

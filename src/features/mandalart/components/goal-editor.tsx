@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, type CSSProperties} from 'react';
+import {useLayoutEffect, useRef, type CSSProperties} from 'react';
 import {useTranslations} from 'next-intl';
 import {ArrowButton} from '@/components/ui/arrow-button';
 import {Modal} from '@/components/ui/modal';
@@ -30,8 +30,8 @@ export function GoalEditor({target, data, onText, onToggle, onNavigate, onClose,
   const next = annual ? null : adjacentCell(target, 1);
   const identity = annual ? 'annual' : `${target.group}-${target.index}`;
 
-  useEffect(() => {
-    field.current?.focus({preventScroll: true});
+  useLayoutEffect(() => {
+    if (field.current && document.activeElement !== field.current) field.current.focus({preventScroll: true});
     field.current?.setSelectionRange(field.current.value.length, field.current.value.length);
   }, [identity]);
 

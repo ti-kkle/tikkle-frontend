@@ -2130,4 +2130,66 @@
       padding-top: 8px;
     }
   }
+  /* Descriptions belong to the same clickable row; separators stay straight. */
+  .export-menu .export-row,
+  .export-menu .visibility-option {
+    padding: 12px;
+    gap: 12px;
+  }
+  .export-menu .export-row {
+    align-items: flex-start;
+  }
+  .export-menu .export-label {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    line-height: 20px;
+  }
+  .export-menu .export-note {
+    display: block;
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .export-menu .visibility-option small {
+    margin-top: 4px;
+  }
+  .export-menu .visibility-options {
+    gap: 0;
+  }
+  .export-menu .share-section {
+    padding-inline: 0;
+  }
+  .export-menu .radio-dot {
+    width: 20px;
+    height: 20px;
+    margin-top: 0;
+  }
+  .export-menu .share-link,
+  .settings-popover .settings-row {
+    border-radius: 0;
+  }
+
+  @media (max-width:599px) {
+    .editor-scrim {
+      align-items: center;
+      padding: 12px 16px;
+    }
+    .input-sheet {
+      width: min(400px,100%);
+      max-height: 100%;
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 16px 48px #0002;
+      animation: none;
+    }
+    .input-sheet .sheet-handle {
+      display: none;
+    }
+    .editor-scrim[data-keyboard="true"] .input-sheet {
+      padding-bottom: 16px;
+    }
+  }
+
 }

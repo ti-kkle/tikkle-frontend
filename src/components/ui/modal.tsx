@@ -21,18 +21,21 @@ export function Modal({children, onClose, label, labelledBy, variant = 'dialog',
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const app = document.getElementById('app');
     const previousInert = app?.inert || false;
-    const previousOverflow = document.body.style.overflow;
+    const body = document.body;
+    const panelElement = panel.current;
+    const savedScroll = {x: window.scrollX, y: window.scrollY};
+    const previousBody = {position: body.style.position, top: body.style.top, left: body.style.left,
+      width: body.style.width, overflow: body.style.overflow};
     if (app) app.inert = true;
-    document.body.style.overflow = 'hidden';
-    (initialFocus?.current || panel.current)?.focus({preventScroll: true});
+    // overflow:hidden alone still lets iOS pan the document when focusing a field.
+    Object.assign(body.style, {position: 'fixed', top: `${-savedScroll.y}px`,
+      left: `${-savedScroll.x}px`, width: '100%', overflow: 'hidden'});
     const viewport = window.visualViewport;
     let frame = 0;
     function resize() {
       if (!scrim.current) return;
-      // Document coordinates avoid applying Safari's visual viewport offset twice
-      // when it pans the page to keep the focused textarea above the keyboard.
-      scrim.current.style.position = 'absolute';
-      scrim.current.style.top = `${window.scrollY + (viewport?.offsetTop || 0)}px`;
+      scrim.current.style.position = 'fixed';
+      scrim.current.style.top = `${viewport?.offsetTop || 0}px`;
       scrim.current.style.height = `${viewport?.height || window.innerHeight}px`;
       scrim.current.dataset.keyboard = String(!!viewport && window.innerHeight - viewport.height > 120);
     }
@@ -42,13 +45,16 @@ export function Modal({children, onClose, label, labelledBy, variant = 'dialog',
       frame = requestAnimationFrame(resize);
     }
     resize();
+    (initialFocus?.current || panel.current)?.focus({preventScroll: true});
     viewport?.addEventListener('resize', scheduleResize);
     viewport?.addEventListener('scroll', scheduleResize);
     window.addEventListener('resize', scheduleResize);
     window.addEventListener('scroll', scheduleResize);
     return () => {
       if (app) app.inert = previousInert;
-      document.body.style.overflow = previousOverflow;
+      if (panelElement?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      Object.assign(body.style, previousBody);
+      if (window.scrollX !== savedScroll.x || window.scrollY !== savedScroll.y) window.scrollTo(savedScroll.x, savedScroll.y);
       cancelAnimationFrame(frame);
       viewport?.removeEventListener('resize', scheduleResize);
       viewport?.removeEventListener('scroll', scheduleResize);

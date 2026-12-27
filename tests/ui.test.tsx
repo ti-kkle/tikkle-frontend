@@ -62,6 +62,7 @@ describe('shared modal keyboard behavior', () => {
     vi.stubGlobal('visualViewport', viewport);
     vi.stubGlobal('innerHeight', 700);
     vi.stubGlobal('scrollY', 0);
+    vi.stubGlobal('scrollTo', vi.fn());
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     render(<DialogHarness/>);
@@ -73,13 +74,14 @@ describe('shared modal keyboard behavior', () => {
       viewport.offsetTop = 40;
       viewport.dispatchEvent(new Event('resize'));
     });
-    expect(overlay.style.position).toBe('absolute');
+    expect(overlay.style.position).toBe('fixed');
+    expect(document.body.style.position).toBe('fixed');
     expect(overlay.style.top).toBe('40px');
     expect(overlay.style.height).toBe('350px');
     expect(overlay.dataset.keyboard).toBe('true');
     vi.stubGlobal('scrollY', 20);
     act(() => window.dispatchEvent(new Event('scroll')));
-    expect(overlay.style.top).toBe('60px');
+    expect(overlay.style.top).toBe('40px');
     act(() => {
       viewport.height = 700;
       viewport.offsetTop = 0;
