@@ -40,7 +40,7 @@ export function GoalEditor({target, data, onText, onToggle, onNavigate, onClose,
       <header className="sheet-header"><h2 id="editor-title">{title}</h2>
         <button className="sheet-close" aria-label={t('close')} onClick={onClose}>×</button>
       </header>
-      <textarea ref={field} className="sheet-input" maxLength={160} rows={3} value={item.text}
+      <textarea ref={field} className={`sheet-input ${action ? 'sheet-input-action' : 'sheet-input-title'}`} maxLength={160} rows={action ? 3 : 2} value={item.text}
         aria-label={title} placeholder={t(annual ? 'core_goal_hint' : action ? 'action_item_hint' : 'sector_title_hint')}
         onChange={event => onText(event.target.value)}/>
       {action && <div className="completion-control"><span>{t('achieved')}</span>

@@ -2091,5 +2091,43 @@
     .board-workspace .board-toolbar {
       padding-inline: 0;
     }
+    .input-sheet {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100% - 8px);
+      overflow: hidden;
+      padding: 10px 22px max(12px,env(safe-area-inset-bottom));
+    }
+    .editor-scrim[data-keyboard="true"] .input-sheet {
+      padding-bottom: 12px;
+    }
+    .sheet-handle,
+    .sheet-header,
+    .completion-control,
+    .sheet-footer {
+      flex-shrink: 0;
+    }
+    .sheet-header {
+      min-height: 44px;
+    }
+    .sheet-input {
+      min-height: 0;
+      max-height: 140px;
+      flex: 0 1 auto;
+      overflow-y: auto;
+      line-height: 1.5;
+      padding: 10px 0 14px;
+      scroll-margin: 0;
+    }
+    .sheet-input-title {
+      height: 78px;
+    }
+    .sheet-input-action {
+      height: 110px;
+    }
+    .sheet-footer {
+      padding-top: 8px;
+    }
   }
 }

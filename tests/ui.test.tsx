@@ -57,6 +57,38 @@ function DialogHarness() {
 }
 
 describe('shared modal keyboard behavior', () => {
+  it('tracks the visible viewport when the keyboard opens, pans and closes', () => {
+    const viewport = Object.assign(new EventTarget(), {height: 700, offsetTop: 0});
+    vi.stubGlobal('visualViewport', viewport);
+    vi.stubGlobal('innerHeight', 700);
+    vi.stubGlobal('scrollY', 0);
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    render(<DialogHarness/>);
+    fireEvent.click(screen.getByRole('button', {name: 'Open copy'}));
+    const overlay = screen.getByRole('dialog').parentElement!;
+    expect(overlay.style.height).toBe('700px');
+    act(() => {
+      viewport.height = 350;
+      viewport.offsetTop = 40;
+      viewport.dispatchEvent(new Event('resize'));
+    });
+    expect(overlay.style.position).toBe('absolute');
+    expect(overlay.style.top).toBe('40px');
+    expect(overlay.style.height).toBe('350px');
+    expect(overlay.dataset.keyboard).toBe('true');
+    vi.stubGlobal('scrollY', 20);
+    act(() => window.dispatchEvent(new Event('scroll')));
+    expect(overlay.style.top).toBe('60px');
+    act(() => {
+      viewport.height = 700;
+      viewport.offsetTop = 0;
+      viewport.dispatchEvent(new Event('resize'));
+    });
+    expect(overlay.dataset.keyboard).toBe('false');
+    expect(overlay.style.height).toBe('700px');
+  });
+
   it('focuses the field, traps Tab, makes background inert and restores focus after Escape', async () => {
     render(<DialogHarness/>);
     const trigger = screen.getByRole('button', {name: 'Open copy'});
