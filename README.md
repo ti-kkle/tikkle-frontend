@@ -55,3 +55,7 @@ npm run build
 ## 공통 디자인 값
 
 색상·테마·간격·글자·모서리·그림자는 `src/styles/tokens/`에서 관리합니다. 화면 스타일에는 공통 변수를 사용하며, 만다라트 팔레트와 이미지 저장도 같은 정의를 참조합니다. 파일별 역할과 수정 기준은 [디자인 토큰 안내](src/styles/tokens/README.md)를 확인하세요.
+
+## 공통 화면 컴포넌트
+
+버튼·확인창·메뉴 행·선택 항목·팝업 헤더는 `src/components/ui/`에서 공유합니다. [공통 UI 안내](src/components/ui/README.md)와 [스타일 파일 안내](src/styles/components/README.md)를 참고하세요. `src/styles/workspace.css`는 스타일 적용 순서를 관리하는 진입점입니다.

@@ -1,0 +1,84 @@
+/* Shared component styles. Import order is defined in ../workspace.css. */
+@layer components {
+
+  @media (max-width:599px) {
+    .editor-scrim {
+      align-items: center;
+      padding: var(--space-12) var(--space-16);
+    }
+    .input-sheet {
+      width: min(var(--size-mobile-editor-width),100%);
+      max-height: 100%;
+      border-radius: var(--radius-20);
+      padding: var(--space-16) var(--space-20);
+      box-shadow: var(--shadow-editor);
+      animation: none;
+    }
+    .input-sheet .sheet-handle {
+      display: none;
+    }
+    .editor-scrim[data-keyboard="true"] .input-sheet {
+      padding-bottom: var(--space-16);
+    }
+  }
+
+  .settings-popover .settings-reset {
+    color: var(--danger-text);
+  }
+  body.dark .settings-popover .settings-reset {
+    color: var(--danger-text);
+  }
+  .dialog {
+    padding: var(--space-24);
+    border-radius: var(--radius-20);
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .dialog h2 {
+    font-size: var(--font-size-18);
+    line-height: var(--line-height-1-5);
+  }
+  .dialog .restore-download {
+    display: block;
+    min-height: var(--control-size);
+    padding: var(--space-8) 0;
+    margin: var(--space-8) 0 var(--space-16);
+    text-align: left;
+    font-size: var(--font-size-13);
+    line-height: var(--line-height-1-5);
+  }
+  .dialog .pill {
+    min-height: var(--control-size);
+    border: 0;
+    border-radius: var(--radius-999);
+    padding: 0 var(--space-20);
+    font-size: var(--font-size-13);
+    background: var(--menu-hover);
+  }
+  .dialog .pill.primary {
+    background: var(--color-gray-950);
+    color: var(--color-white);
+  }
+  .dialog :is(.reset-cancel,.reset-confirm) {
+    min-height: var(--control-size);
+    border: 0;
+    border-radius: var(--radius-999);
+    padding: 0 var(--space-20);
+    font-size: var(--font-size-13);
+  }
+  .dialog .reset-cancel {
+    background: var(--menu-hover);
+    color: inherit;
+  }
+  .dialog .reset-confirm {
+    background: var(--danger-surface);
+    color: var(--color-white);
+  }
+  .dialog .reset-confirm:hover:not(:disabled) {
+    background: var(--danger-hover);
+  }
+  .dialog .reset-confirm:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+}

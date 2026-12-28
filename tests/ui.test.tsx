@@ -114,6 +114,49 @@ describe('shared modal keyboard behavior', () => {
 });
 
 describe('editor and shared snapshot integration', () => {
+  it('keeps settings selection functional through the shared menu, header and option components', () => {
+    const year = new Date().getFullYear();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko', years: {[year]: createYear()}})));
+    render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '설정'}));
+    fireEvent.click(screen.getByRole('button', {name: /^언어/}));
+    fireEvent.click(screen.getByRole('radio', {name: 'English'}));
+    expect(screen.getByRole('radio', {name: 'English'}).getAttribute('aria-checked')).toBe('true');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).locale).toBe('en');
+    fireEvent.click(screen.getByRole('radio', {name: '한국어'}));
+    fireEvent.click(screen.getByRole('button', {name: '뒤로'}));
+    fireEvent.click(screen.getByRole('button', {name: /^팔레트/}));
+    fireEvent.click(screen.getByRole('radio', {name: '블루'}));
+    expect(screen.getByRole('radio', {name: '블루'}).getAttribute('aria-checked')).toBe('true');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).years[year].palette).toBe('blue');
+  });
+
+  it('keeps action descriptions clickable and private share links disabled', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko'})));
+    render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '저장 및 공유'}));
+    const description = screen.getByText('선택한 연도의 전체 만다라트를 저장해요.');
+    const imageAction = screen.getByRole('button', {name: /전체 이미지 저장/});
+    expect(description.closest('button')).toBe(imageAction);
+    expect(screen.getByRole('button', {name: '링크 복사'}).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('radio', {name: /전체 공개/}).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('radio', {name: /링크로 공유/}));
+    expect(screen.getByRole('button', {name: '링크 복사'}).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('preserves read-only restrictions on shared settings and visibility rows', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko'})));
+    history.replaceState(null, '', `/#share=${encodeSnapshot(2027, createYear())}`);
+    render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '설정'}));
+    expect(screen.getByRole('button', {name: /^팔레트/}).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', {name: '선택한 연도 초기화'}).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', {name: '닫기'}));
+    fireEvent.click(screen.getByRole('button', {name: '저장 및 공유'}));
+    expect(screen.getAllByRole('radio').every(row => row.hasAttribute('disabled'))).toBe(true);
+    expect(screen.queryByRole('button', {name: '백업 파일 저장 JSON'})).toBeNull();
+  });
+
   it('backs up and resets only the selected year after confirmation, preserving preferences', () => {
     const year = new Date().getFullYear();
     const currentYear = {...setCell(createYear(), 0, 0, 'Keep until confirmed'), title: 'Annual goal', palette: 'blue' as const, visibility: 'unlisted' as const};

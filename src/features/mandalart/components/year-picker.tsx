@@ -2,6 +2,8 @@
 
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
+import {Button} from '@/components/ui/button';
+import {Popover} from '@/components/ui/popover';
 import {ArrowButton} from '@/components/ui/arrow-button';
 import type {YearData} from '../model/types';
 
@@ -10,7 +12,7 @@ export function YearPicker({year, years, onSelect}: {
 }) {
   const t = useTranslations();
   const [range, setRange] = useState(() => Math.min(9991, Math.max(1, Math.floor((year - 2020) / 9) * 9 + 2020)));
-  return <div className="popover year-picker" role="dialog" aria-label={t('choose_year')}>
+  return <Popover className="year-picker" label={t('choose_year')}>
     <div className="picker-head nav-control">
       <ArrowButton direction="previous" label={t('previous_years')} disabled={range === 1} onClick={() => setRange(Math.max(1, range - 9))}/>
       <span className="nav-value">{range} – {range + 8}</span>
@@ -19,8 +21,8 @@ export function YearPicker({year, years, onSelect}: {
     <div className="years">{Array.from({length: 9}, (_, index) => {
       const value = range + index, stored = years[value];
       const hasData = stored && (stored.title || Object.values(stored.sectors).some(sector => sector.title || sector.items.some(item => item.text)));
-      return <button key={value} className={`${value === year ? 'active ' : ''}${hasData ? 'has-data' : ''}`}
-        aria-current={value === new Date().getFullYear() ? 'date' : undefined} onClick={() => onSelect(value)}>{value}</button>;
+      return <Button key={value} className={`${value === year ? 'active ' : ''}${hasData ? 'has-data' : ''}`}
+        aria-current={value === new Date().getFullYear() ? 'date' : undefined} onClick={() => onSelect(value)}>{value}</Button>;
     })}</div>
-  </div>;
+  </Popover>;
 }

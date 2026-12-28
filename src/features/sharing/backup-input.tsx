@@ -2,7 +2,7 @@
 
 import {useState, type RefObject} from 'react';
 import {useTranslations} from 'next-intl';
-import {Modal} from '@/components/ui/modal';
+import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {downloadBackup, parseBackup} from './backup';
 import type {StoredState} from '../mandalart/model/types';
 
@@ -26,19 +26,16 @@ export function BackupInput({inputRef, onImport, notify, disabled, current}: {
         setPending(incoming);
       } catch {notify('invalid_backup');}
     }}/>
-    {pending && <Modal label={t('restore_backup')} onClose={() => setPending(null)}>
-      <h2>{t('restore_backup')}</h2>
+    {pending && <ConfirmDialog title={t('restore_backup')} onClose={() => setPending(null)}
+      cancelLabel={t('cancel')} confirmLabel={t('restore_backup')} disabled={disabled}
+      backup={{label: t('backup_current_data'), onSave: () => downloadBackup(current)}}
+      onConfirm={() => {
+        if (onImport(pending)) {setPending(null); notify('import_complete');}
+        else notify('restore_failed');
+      }}>
       <p>{t('restore_years', {years: years.join(', ')})}</p>
-      {overlapping.length > 0 && <p>{t('restore_overwrite', {years: overlapping.join(', ')})}</p>}
+      {overlapping.length > 0 && <p>{t('restore_overwrite')}</p>}
       <p>{t('restore_preserve_settings')}</p>
-      <button type="button" className="restore-download" onClick={() => downloadBackup(current)}>{t('backup_current_data')}</button>
-      <div className="dialog-actions">
-        <button className="pill" onClick={() => setPending(null)}>{t('cancel')}</button>
-        <button className="pill primary" disabled={disabled} onClick={() => {
-          if (onImport(pending)) {setPending(null); notify('import_complete');}
-          else notify('restore_failed');
-        }}>{t('restore_backup')}</button>
-      </div>
-    </Modal>}
+    </ConfirmDialog>}
   </>;
 }

@@ -4,6 +4,7 @@ import {useRef, useState, type CSSProperties} from 'react';
 import {NextIntlClientProvider, useTranslations} from 'next-intl';
 import ko from '../../../../messages/ko.json';
 import en from '../../../../messages/en.json';
+import {Button} from '@/components/ui/button';
 import {ArrowButton} from '@/components/ui/arrow-button';
 import {Toast, useToast} from '@/components/ui/toast';
 import {ResetYearDialog} from '@/features/settings/reset-year-dialog';
@@ -78,10 +79,10 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
         onYear={chooseYear} onTitle={() => openEditor('annual')} onToggle={togglePopup}/>
       <div className="board-workspace">
       {!wide && <div className="board-toolbar"><div className="sector-navigation">
-        <button className="sector-title" disabled={full || sector === 4} onClick={() => openEditor({group: sector, index: 4})}>{sectorTitle}</button>
+        <Button className="sector-title" disabled={full || sector === 4} onClick={() => openEditor({group: sector, index: 4})}>{sectorTitle}</Button>
       </div><div className="view-switch" role="group" aria-label={t('view_mode')}>
-        <button aria-pressed={full} onClick={() => {setFull(true); closePopup();}}>{t('full_view')}</button>
-        <button aria-pressed={!full} onClick={() => {setFull(false); closePopup();}}>{t('sector_view')}</button>
+        <Button aria-pressed={full} onClick={() => {setFull(true); closePopup();}}>{t('full_view')}</Button>
+        <Button aria-pressed={!full} onClick={() => {setFull(false); closePopup();}}>{t('sector_view')}</Button>
       </div></div>}
       <GoalGrid data={data} year={year} full={fullView} sector={sector} onSwipe={moveSector} onCell={(group, index) => {
         if (fullView && !wide) {setSector(group); setFull(false); closePopup();}
@@ -93,7 +94,7 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
         <ArrowButton direction="next" label={t('next_sector')} onClick={() => moveSector(1)}/>
       </div>}</div>}
       </div>
-      {snapshot && <button className="shared-exit mt-4 text-sm text-neutral-500 underline" onClick={() => {location.hash = '';}}>{t('create_own')}</button>}
+      {snapshot && <Button className="shared-exit mt-4 text-sm text-neutral-500 underline" onClick={() => {location.hash = '';}}>{t('create_own')}</Button>}
       {popup === 'settings' && <SettingsPopover store={store} palette={data.palette} readOnly={readOnly}
         onLocale={locale => update(current => ({...current, locale}))} onTheme={theme => update(current => ({...current, theme}))}
         onPalette={palette => change(current => ({...current, palette}))} onClose={closePopup}

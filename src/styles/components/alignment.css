@@ -1,0 +1,184 @@
+/* Shared component styles. Import order is defined in ../workspace.css. */
+@layer components {
+
+  /* Align visible ink at every viewport, preserving the complete year group. */
+  .main .year-navigation {
+    transform: translateX(var(--offset-year-navigation));
+  }
+  .header-tools {
+    transform: translateX(var(--offset-header-tools));
+  }
+  .main .subtitle {
+    margin-left: calc((100% - min(100%,var(--rendered-board-width,100%))) / 2 + var(--space-18));
+    max-width: calc(min(100%,var(--rendered-board-width,100%)) - var(--space-18));
+  }
+  .main .subtitle.has-title {
+    margin-left: calc((100% - min(100%,var(--rendered-board-width,100%))) / 2);
+    max-width: min(100%,var(--rendered-board-width,100%));
+  }
+
+  @media (max-width:599px) {
+    .board-workspace .board-toolbar {
+      padding-inline: 0;
+    }
+    .input-sheet {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sheet-handle,
+    .sheet-header,
+    .completion-control,
+    .sheet-footer {
+      flex-shrink: 0;
+    }
+    .sheet-header {
+      min-height: var(--space-44);
+    }
+    .sheet-input {
+      min-height: 0;
+      max-height: var(--space-140);
+      flex: 0 1 auto;
+      overflow-y: auto;
+      line-height: var(--line-height-1-5);
+      padding: var(--space-10) 0 var(--space-14);
+      scroll-margin: 0;
+    }
+    .sheet-input-title {
+      height: var(--space-78);
+    }
+    .sheet-input-action {
+      height: var(--space-110);
+    }
+    .sheet-footer {
+      padding-top: var(--space-8);
+    }
+  }
+  /* Descriptions belong to the same clickable row; separators stay straight. */
+  .export-menu .export-row,
+  .export-menu .visibility-option {
+    padding: var(--space-12);
+    gap: var(--space-12);
+  }
+  .export-menu .export-row {
+    align-items: flex-start;
+  }
+  .export-menu .export-label {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    line-height: var(--space-20);
+  }
+  .export-menu .export-note {
+    display: block;
+    margin: var(--space-4) 0 0;
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-1-5);
+    font-weight: var(--font-weight-400);
+  }
+  .export-menu .visibility-option small {
+    margin-top: var(--space-4);
+  }
+  .export-menu .visibility-options {
+    gap: 0;
+  }
+  .export-menu .share-section {
+    padding-inline: 0;
+  }
+  .export-menu .radio-dot {
+    width: var(--space-20);
+    height: var(--space-20);
+    margin-top: 0;
+  }
+  .export-menu .share-link,
+  .settings-popover .settings-row {
+    border-radius: 0;
+  }
+
+  /* Rounded row feedback is independent of the straight separators. */
+  .settings-popover .settings-row {
+    position: relative;
+    border-top: 0;
+    border-radius: var(--radius-10);
+  }
+  .settings-popover .settings-row+.settings-row::before {
+    content: '';
+    position: absolute;
+    height: var(--space-1);
+    background: var(--menu-border);
+    pointer-events: none;
+  }
+  .settings-popover :is(.settings-row,.settings-choice,.palette-option) {
+    transition: background-color .15s ease;
+  }
+  .settings-popover :is(.settings-row,.settings-choice,.palette-option):active:not(:disabled) {
+    background: var(--menu-hover);
+  }
+  .settings-popover .settings-heading:has(.nav-arrow) {
+    /* Move the complete back-and-title group without changing its spacing. */
+    transform: translateX(var(--offset-back-navigation));
+  }
+  .settings-popover .settings-heading .nav-arrow+h2 {
+    margin-left: var(--space-negative-12);
+    pointer-events: none;
+  }
+
+  /* One inset and icon rhythm for action and preference menus. */
+  .popover {
+    --menu-item-inset: var(--space-12);
+    --menu-icon-gap: var(--space-12);
+  }
+  .settings-popover :is(.settings-row,.settings-choice,.palette-option),
+  .export-menu :is(.export-row,.visibility-option) {
+    padding-inline: var(--menu-item-inset);
+    gap: var(--menu-icon-gap);
+  }
+  .settings-popover .settings-heading {
+    padding-left: var(--menu-item-inset);
+  }
+  .settings-popover .settings-row+.settings-row::before {
+    left: var(--menu-item-inset);
+    right: var(--menu-item-inset);
+  }
+  .export-menu .share-heading {
+    margin-inline: var(--menu-item-inset);
+  }
+  .export-menu .share-note {
+    margin-inline: var(--menu-item-inset);
+  }
+  .export-menu .file-type {
+    line-height: var(--space-20);
+  }
+  /* Close glyphs align with the fields below; hit targets remain 44px. */
+  :is(.settings-popover,.input-sheet) .sheet-close {
+    transform: translateX(var(--space-11));
+  }
+  .input-sheet .sheet-header,
+  .settings-popover .sheet-header {
+    min-height: var(--control-size);
+  }
+  .popover.settings-popover {
+    padding-inline: var(--space-8);
+  }
+  .settings-popover .sheet-close {
+    transform: translateX(var(--space-8));
+  }
+  .export-menu .share-link {
+    position: relative;
+    border-top: 0;
+    border-radius: var(--radius-10);
+    transition: background-color .15s ease;
+  }
+  .export-menu .share-link::before {
+    content: '';
+    position: absolute;
+    left: var(--menu-item-inset);
+    right: var(--menu-item-inset);
+    height: var(--space-1);
+    background: var(--menu-border);
+    pointer-events: none;
+  }
+  .export-menu .export-row:active:not(:disabled) {
+    background: var(--menu-hover);
+  }
+}
