@@ -81,12 +81,19 @@
   "mode_system": "System",
   "backup_data": "Save backup file",
   "import_data": "Import backup",
-  "import_complete": "Backup imported. Content for existing years is unchanged.",
+  "import_complete": "Backup restored.",
   "invalid_backup": "Please choose a Mandalart backup file.",
   "create_own": "Return to my Mandalart",
   "choose_year": "Choose year",
   "account": "Account",
   "cloud_storage": "Cloud storage",
   "storage_unavailable": "Browser data could not be read. Editing is paused to protect existing data. Check browser storage and permissions, then reload.",
-  "save_image_full_description": "Saves the full Mandalart for the selected year."
+  "save_image_full_description": "Saves the full Mandalart for the selected year.",
+  "restore_backup": "Restore backup",
+  "restore_years": "Years to restore: {years}",
+  "restore_overwrite": "Current content for {years} will be replaced with the backup.",
+  "restore_preserve_settings": "Other years, language and appearance stay the same. Current data is temporarily saved in this browser before restoring. Clearing browser data removes that copy; use the button below to also keep a file.",
+  "backup_current_data": "Save a backup of current data",
+  "restore_failed": "Could not restore. Current content was kept. Check browser storage space.",
+  "empty_backup": "This backup has no years to restore."
 }

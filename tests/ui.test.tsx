@@ -11,7 +11,7 @@ import {useSharedSnapshot} from '../src/features/sharing/use-shared-snapshot';
 import {encodeSnapshot} from '../src/features/sharing/snapshot';
 import {createYear, setCell} from '../src/features/mandalart/model/mandalart';
 import {migrateStorage} from '../src/features/mandalart/storage/migrate';
-import {STORAGE_KEY} from '../src/features/mandalart/storage/local';
+import {STORAGE_KEY, RESTORE_POINT_KEY} from '../src/features/mandalart/storage/local';
 
 beforeEach(() => {
   localStorage.clear();
@@ -113,6 +113,45 @@ describe('shared modal keyboard behavior', () => {
 });
 
 describe('editor and shared snapshot integration', () => {
+  it('confirms replacement of overlapping backup years and preserves dark mode and other years', async () => {
+    const year = new Date().getFullYear();
+    const current = migrateStorage({locale: 'ko', theme: 'dark', years: {
+      [year]: {...createYear(), title: 'Current annual goal'}, 2025: {...createYear(), title: 'Keep this year'}
+    }});
+    const incoming = migrateStorage({locale: 'en', theme: 'light', years: {
+      [year]: {...setCell(createYear(), 0, 0, 'Restored action'), title: 'Backup annual goal'}
+    }});
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    render(<MandalartApp/>);
+    const file = new File([JSON.stringify(incoming)], 'backup.json', {type: 'application/json'});
+    Object.defineProperty(file, 'text', {value: async () => JSON.stringify(incoming)});
+    fireEvent.change(screen.getByLabelText('백업 가져오기'), {target: {files: [file]}});
+    await screen.findByRole('dialog', {name: '백업 적용'});
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).years[year].title).toBe('Current annual goal');
+    fireEvent.click(screen.getByRole('button', {name: '백업 적용'}));
+    await waitFor(() => expect(screen.queryByRole('dialog', {name: '백업 적용'})).toBeNull());
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.years[year].title).toBe('Backup annual goal');
+    expect(saved.years[year].sectors[0].items[0].text).toBe('Restored action');
+    expect(saved.years[2025].title).toBe('Keep this year');
+    expect(saved.theme).toBe('dark'); expect(saved.locale).toBe('ko');
+    expect(JSON.parse(localStorage.getItem(RESTORE_POINT_KEY)!)).toEqual(current);
+  });
+
+  it('keeps the existing data when backup replacement is cancelled', async () => {
+    const current = migrateStorage({locale: 'ko', years: {2027: createYear()}});
+    const raw = JSON.stringify(current);
+    localStorage.setItem(STORAGE_KEY, raw);
+    render(<MandalartApp/>);
+    const file = new File([raw], 'backup.json', {type: 'application/json'});
+    Object.defineProperty(file, 'text', {value: async () => raw});
+    fireEvent.change(screen.getByLabelText('백업 가져오기'), {target: {files: [file]}});
+    await screen.findByRole('dialog', {name: '백업 적용'});
+    fireEvent.click(screen.getByRole('button', {name: '취소'}));
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+    expect(localStorage.getItem(RESTORE_POINT_KEY)).toBeNull();
+  });
+
   it('starts in full view, lists full before sector and uses a neutral empty sector name', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko'})));
     render(<MandalartApp/>);

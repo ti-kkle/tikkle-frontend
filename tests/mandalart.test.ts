@@ -89,11 +89,13 @@ describe('snapshots and backups', () => {
     expect(() => decodeSnapshot('#share=bad')).toThrow();
     expect(() => decodeSnapshot('#share=' + 'a'.repeat(200_000))).toThrow();
   });
-  it('imports complete backups and preserves conflicting local years', () => {
-    const current = migrateStorage({years: {2027: {...createYear(), title: '현재'}}});
+  it('restores conflicting backup years and preserves unrelated local years and preferences', () => {
+    const current = migrateStorage({years: {2025: createYear(), 2027: {...createYear(), title: '현재'}}, locale: 'ko', theme: 'dark'});
     const incoming = parseBackup(JSON.stringify({...current, years: {2026: createYear(), 2027: {...createYear(), title: '백업'}}}));
     const merged = mergeBackup(current, incoming);
-    expect(merged.years[2027].title).toBe('현재'); expect(merged.years[2026]).toBeDefined();
+    expect(merged.years[2027].title).toBe('백업'); expect(merged.years[2026]).toBeDefined();
+    expect(merged.years[2025]).toEqual(current.years[2025]);
+    expect(merged.theme).toBe('dark'); expect(merged.locale).toBe('ko');
     expect(() => parseBackup('{"years":{}}')).toThrow();
   });
 });

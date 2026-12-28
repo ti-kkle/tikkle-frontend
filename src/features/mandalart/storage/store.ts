@@ -11,6 +11,7 @@ export interface StoragePort {
   read: () => {store: StoredState; raw: string | null};
   getRaw: () => string | null;
   write: (store: StoredState) => string;
+  saveRestorePoint: (store: StoredState) => void;
   empty: () => StoredState;
   subscribe: (onChange: () => void) => () => void;
 }
@@ -58,6 +59,22 @@ export function createMandalartStore(port: StoragePort) {
     }
   }
 
+  function restore(change: (current: StoredState) => StoredState): boolean {
+    try {
+      if (persistedRaw !== port.getRaw()) refresh();
+      if (!snapshot.store || snapshot.blocked) return false;
+      const store = change(snapshot.store);
+      port.saveRestorePoint(snapshot.store);
+      persistedRaw = port.write(store);
+      publish({store, blocked: false, error: null});
+      return true;
+    } catch {
+      // A failed restore must leave both the visible data and primary storage intact.
+      publish({...snapshot, error: 'write'});
+      return false;
+    }
+  }
+
   return {
     getSnapshot: () => snapshot,
     getServerSnapshot: () => initial,
@@ -73,6 +90,7 @@ export function createMandalartStore(port: StoragePort) {
       };
     },
     update,
+    restore,
     updateYear: (year: number, change: (current: YearData) => YearData) => update(current => ({
       ...current, years: {...current.years, [year]: change(current.years[year] || createYear())}
     }))

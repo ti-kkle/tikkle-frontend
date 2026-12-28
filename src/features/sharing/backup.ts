@@ -14,9 +14,9 @@ export function parseBackup(text: string): StoredState {
   return migrateStorage(backupSchema.parse(JSON.parse(text)));
 }
 
-// Preserve existing years when a backup contains an overlapping year.
+// Restore the years present in the backup; keep unrelated years and preferences.
 export function mergeBackup(current: StoredState, incoming: StoredState): StoredState {
-  return {...current, years: {...incoming.years, ...current.years}};
+  return {...current, years: {...current.years, ...incoming.years}};
 }
 
 export function downloadBackup(store: StoredState): void {

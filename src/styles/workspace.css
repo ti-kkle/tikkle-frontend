@@ -293,6 +293,22 @@
     color: #fff;
   }
 
+  body.dark .dialog p {
+    color: #bbb;
+  }
+
+  body.dark .dialog .pill:not(.primary) {
+    background: #353538;
+    border-color: #777;
+    color: #eee;
+  }
+
+  body.dark .dialog .pill.primary {
+    background: #eee;
+    border-color: #eee;
+    color: #111;
+  }
+
   @media (min-width:700px) {
     #app {
       box-shadow: 0 0 50px #0004;
@@ -503,13 +519,31 @@
     font-size: 10px;
     font-style: normal;
     padding: 3px 6px;
-    background: #eee;
+    background: var(--badge-surface, #eee);
+    color: var(--badge-text, #555);
     border-radius: 4px;
   }
 
   .visibility-option:disabled {
-    opacity: .45;
     cursor: default;
+  }
+
+  .visibility-option:disabled strong {
+    color: var(--control-color);
+  }
+
+  body.dark .visibility-option em {
+    --badge-surface: #414144;
+    --badge-text: #eee;
+  }
+
+  .restore-download {
+    background: none;
+    border: 0;
+    padding: 8px 0 20px;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .share-link {

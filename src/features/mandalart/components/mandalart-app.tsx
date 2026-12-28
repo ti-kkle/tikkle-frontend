@@ -37,7 +37,7 @@ export function MandalartApp() {
   </NextIntlClientProvider>;
 }
 
-function EditorApp({store, update, updateYear, blocked, error, snapshot, invalidShare, notify}: Storage & {
+function EditorApp({store, update, updateYear, restore, blocked, error, snapshot, invalidShare, notify}: Storage & {
   store: StoredState; snapshot: Snapshot | null; invalidShare: boolean; notify: (key: string) => void;
 }) {
   const t = useTranslations();
@@ -99,8 +99,13 @@ function EditorApp({store, update, updateYear, blocked, error, snapshot, invalid
         onVisibility={visibility => change(current => ({...current, visibility}))}
         onPNG={() => {closePopup(); void actions.savePNG();}} onShare={() => void actions.share()}
         onBackup={() => {downloadBackup(store); closePopup();}} onImport={() => fileInput.current?.click()}/>}
-      <BackupInput inputRef={fileInput} disabled={readOnly} notify={notify} onImport={incoming => {
-        update(current => mergeBackup(current, incoming)); closePopup();
+      <BackupInput inputRef={fileInput} current={store} disabled={readOnly} notify={notify} onImport={incoming => {
+        const saved = restore(current => mergeBackup(current, incoming));
+        if (saved) {
+          const years = Object.keys(incoming.years).map(Number);
+          chooseYear(years.includes(year) ? year : Math.max(...years));
+        }
+        return saved;
       }}/>
       <footer className="site-footer">
         <small>© {new Date().getFullYear()} tikkle. All rights reserved.</small>

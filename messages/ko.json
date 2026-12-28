@@ -81,12 +81,19 @@
   "mode_system": "기기 설정",
   "backup_data": "백업 파일 저장",
   "import_data": "백업 가져오기",
-  "import_complete": "백업을 가져왔어요. 이미 있는 연도의 내용은 그대로예요.",
+  "import_complete": "백업 내용을 적용했어요.",
   "invalid_backup": "만다라트 백업 파일을 선택해 주세요.",
   "create_own": "내 만다라트로 돌아가기",
   "choose_year": "연도 선택",
   "account": "계정",
   "cloud_storage": "클라우드 저장",
   "storage_unavailable": "브라우저 저장 데이터를 읽지 못했어요. 기존 데이터를 보호하기 위해 편집을 멈췄어요. 브라우저 저장 공간과 권한을 확인한 뒤 새로고침해 주세요.",
-  "save_image_full_description": "선택한 연도의 전체 만다라트를 저장해요."
+  "save_image_full_description": "선택한 연도의 전체 만다라트를 저장해요.",
+  "restore_backup": "백업 적용",
+  "restore_years": "가져올 연도: {years}",
+  "restore_overwrite": "{years}년의 현재 내용은 백업 내용으로 교체돼요.",
+  "restore_preserve_settings": "다른 연도와 언어·화면 모드는 유지해요. 적용 전 현재 데이터를 이 브라우저에 임시 보관해요. 브라우저 데이터를 지우면 사라지니, 파일로도 보관하려면 아래에서 저장해 주세요.",
+  "backup_current_data": "현재 내용도 백업 파일로 저장",
+  "restore_failed": "백업을 적용하지 못했어요. 현재 내용은 유지돼요. 저장 공간을 확인해 주세요.",
+  "empty_backup": "백업 파일에 가져올 연도가 없어요."
 }

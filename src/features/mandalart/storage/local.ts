@@ -3,6 +3,11 @@ import type {StoredState} from '../model/types';
 
 export const STORAGE_KEY = 'mandalart-v1';
 export const BACKUP_KEY = 'mandalart-v1-before-typescript';
+export const RESTORE_POINT_KEY = 'mandalart-v2-before-import';
+
+export function saveRestorePoint(value: StoredState): void {
+  localStorage.setItem(RESTORE_POINT_KEY, JSON.stringify(value));
+}
 
 export function readLocalSnapshot(): {store: StoredState; raw: string | null} {
   const raw = localStorage.getItem(STORAGE_KEY);

@@ -10,6 +10,7 @@ function fixture() {
     getRaw: () => raw,
     read: () => ({store: migrateStorage(raw ? JSON.parse(raw) : {}), raw}),
     write: vi.fn(value => {raw = JSON.stringify(value); return raw;}),
+    saveRestorePoint: vi.fn(),
     empty: () => migrateStorage({}),
     subscribe: changed => {onChange = changed; return () => {onChange = () => {};};}
   };
@@ -19,6 +20,24 @@ function fixture() {
 }
 
 describe('external storage synchronization', () => {
+  it('saves a restore point before committing a backup restore', () => {
+    const {store, port} = fixture();
+    const result = store.restore(current => ({...current, years: {2027: {...createYear(), title: 'Restored'}}}));
+    expect(result).toBe(true);
+    expect(port.saveRestorePoint).toHaveBeenCalledWith(expect.objectContaining({years: expect.objectContaining({2027: expect.objectContaining({title: 'Original'})})}));
+    expect(store.getSnapshot().store?.years[2027].title).toBe('Restored');
+  });
+
+  it('keeps current data intact when the restore point or primary write fails', () => {
+    for (const failure of ['saveRestorePoint', 'write'] as const) {
+      const {store, port} = fixture();
+      port[failure] = () => {throw new Error('quota');};
+      expect(store.restore(current => ({...current, years: {2027: {...createYear(), title: 'Must not apply'}}}))).toBe(false);
+      expect(store.getSnapshot().store?.years[2027].title).toBe('Original');
+      expect(port.read().store.years[2027].title).toBe('Original');
+    }
+  });
+
   it('keeps the server snapshot empty and the client snapshot stable between changes', () => {
     const {store} = fixture();
     expect(store.getServerSnapshot().store).toBeNull();
