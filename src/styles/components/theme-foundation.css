@@ -100,10 +100,6 @@
     background: var(--color-slate-800);
   }
 
-  body.dark .palette-option:hover {
-    background: var(--color-slate-800);
-  }
-
   body.dark .export-row:hover {
     background: var(--color-slate-800);
   }

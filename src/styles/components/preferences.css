@@ -35,10 +35,6 @@
     text-align: left;
   }
 
-  .palette-option:hover {
-    background: var(--color-gray-60);
-  }
-
   .palette-option .palette-dots {
     gap: var(--space-5);
   }
