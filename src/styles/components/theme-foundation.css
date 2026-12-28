@@ -1,0 +1,273 @@
+/* Shared component styles. Import order is defined in ../workspace.css. */
+@layer components {
+
+  body.dark #app {
+    background: var(--color-slate-950);
+    color: var(--color-gray-125);
+  }
+
+  body.dark .main {
+    background: var(--color-slate-950);
+    color: var(--color-gray-125);
+  }
+
+  body.dark .board {
+    background: var(--color-slate-700);
+  }
+
+  body.dark .cell {
+    background: var(--color-slate-900);
+    color: var(--color-gray-120);
+  }
+
+  body.dark .cell.sector-label {
+    background: var(--title-color);
+    color: var(--color-gray-900);
+  }
+
+  body.dark .cell.core {
+    background: var(--core-color);
+    color: var(--color-white);
+  }
+
+  body.dark .input-sheet {
+    background: var(--color-slate-900);
+    color: var(--color-gray-120);
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .settings-popover {
+    background: var(--color-slate-900);
+    color: var(--color-gray-120);
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .export-menu {
+    background: var(--color-slate-900);
+    color: var(--color-gray-120);
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .sheet-input {
+    color: var(--color-gray-120);
+  }
+
+  body.dark .sheet-header h2 {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .subtitle {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .settings-value {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .share-heading {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .visibility-option small {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .share-note {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .sheet-footer {
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .share-section {
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .share-link {
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .settings-row+.settings-row {
+    border-color: var(--color-slate-650);
+  }
+
+  body.dark .settings-row:hover:not(:disabled) {
+    background: var(--color-slate-800);
+  }
+
+  body.dark .settings-choice:hover {
+    background: var(--color-slate-800);
+  }
+
+  body.dark .palette-option:hover {
+    background: var(--color-slate-800);
+  }
+
+  body.dark .export-row:hover {
+    background: var(--color-slate-800);
+  }
+
+  body.dark .visibility-option:hover:not(:disabled) {
+    background: var(--color-slate-800);
+  }
+
+  body.dark .palette-selected {
+    color: var(--color-gray-120);
+  }
+
+  body.dark .settings-popover .sheet-header h2 {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .download {
+    background: transparent;
+    color: var(--color-gray-175);
+  }
+
+  body.dark .settings-button {
+    color: var(--color-gray-400);
+  }
+
+  body.dark .view-switch {
+    background: var(--color-slate-850);
+  }
+
+  body.dark .view-switch button[aria-pressed="true"] {
+    background: var(--color-slate-600);
+    color: var(--color-white);
+  }
+
+  body.dark .sheet-done {
+    background: var(--color-gray-120);
+    color: var(--color-gray-950);
+  }
+
+  body.dark .years [aria-current="date"] {
+    box-shadow: var(--shadow-current-year-dark);
+  }
+
+  body.dark .years .active {
+    background: var(--color-gray-120);
+    color: var(--color-gray-950);
+  }
+
+  body.dark .radio-dot {
+    border-color: var(--color-gray-550);
+  }
+
+  body.dark .visibility-option[aria-checked="true"] .radio-dot {
+    border-color: var(--color-gray-175);
+  }
+
+  body.dark .visibility-option[aria-checked="true"] .radio-dot:after {
+    background: var(--color-gray-175);
+  }
+
+  body.dark .completion-switch[aria-checked="true"] {
+    background: var(--color-success-muted);
+  }
+
+  .header-tools .download {
+    color: var(--color-gray-550);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .header-tools .settings-button {
+    color: var(--color-gray-550);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .header-tools .download:hover {
+    color: var(--color-gray-550);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .header-tools .settings-button:hover {
+    color: var(--color-gray-550);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .header-tools .download:active {
+    background: transparent;
+  }
+
+  .header-tools .settings-button:active {
+    background: transparent;
+  }
+
+  body.dark .header-tools .download {
+    color: var(--color-gray-400);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.dark .header-tools .settings-button {
+    color: var(--color-gray-400);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.dark .header-tools .download:hover {
+    color: var(--color-gray-400);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.dark .header-tools .settings-button:hover {
+    color: var(--color-gray-400);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .board {
+    background: var(--color-gray-100);
+  }
+
+  .subtitle {
+    position: relative;
+    margin-left: var(--space-33);
+    padding-left: 0;
+    font-size: var(--font-size-13);
+    color: var(--color-gray-450);
+  }
+
+  .subtitle .title-pencil {
+    position: absolute;
+    left: var(--space-negative-19);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .subtitle>span:last-child {
+    text-align: left;
+  }
+
+  .subtitle.has-title {
+    margin-left: var(--space-14);
+    max-width: calc(100% - var(--space-14));
+  }
+
+  .year {
+    font-size: var(--font-size-26);
+  }
+
+  .board-toolbar .sector-navigation .sector-title {
+    font-size: var(--font-size-16);
+    padding: 0;
+    text-align: left;
+  }
+
+  .sheet-input {
+    font-size: var(--font-size-18);
+  }
+
+  .grid-footer {
+    display: flex;
+    justify-content: center;
+  }
+}

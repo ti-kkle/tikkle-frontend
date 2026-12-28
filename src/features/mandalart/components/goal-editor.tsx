@@ -3,6 +3,8 @@
 import {useLayoutEffect, useRef, type CSSProperties} from 'react';
 import {useTranslations} from 'next-intl';
 import {ArrowButton} from '@/components/ui/arrow-button';
+import {Button} from '@/components/ui/button';
+import {PopupHeader} from '@/components/ui/popup-header';
 import {Modal} from '@/components/ui/modal';
 import {adjacentCell, canComplete, getCell} from '../model/mandalart';
 import type {EditorTarget, YearData} from '../model/types';
@@ -37,16 +39,14 @@ export function GoalEditor({target, data, onText, onToggle, onNavigate, onClose,
 
   return <Modal variant="sheet" labelledBy="editor-title" initialFocus={field} onClose={onClose} style={style}>
       <div className="sheet-handle" aria-hidden="true"/>
-      <header className="sheet-header"><h2 id="editor-title">{title}</h2>
-        <button className="sheet-close" aria-label={t('close')} onClick={onClose}>×</button>
-      </header>
+      <PopupHeader title={title} titleId="editor-title" closeLabel={t('close')} onClose={onClose}/>
       <textarea ref={field} className={`sheet-input ${action ? 'sheet-input-action' : 'sheet-input-title'}`} maxLength={160} rows={action ? 3 : 2} value={item.text}
         aria-label={title} placeholder={t(annual ? 'core_goal_hint' : action ? 'action_item_hint' : 'sector_title_hint')}
         onChange={event => onText(event.target.value)}/>
       {action && <div className="completion-control"><span>{t('achieved')}</span>
-        <button className="completion-switch" role="switch" aria-label={t('achieved')} aria-checked={item.done}
+        <Button className="completion-switch" role="switch" aria-label={t('achieved')} aria-checked={item.done}
           disabled={!canComplete(target.group, target.index, item.text)}
-          onPointerDown={event => event.preventDefault()} onClick={onToggle}><i/></button>
+          onPointerDown={event => event.preventDefault()} onClick={onToggle}><i/></Button>
       </div>}
       <footer className="sheet-footer"><div className="sheet-meta nav-control">
         {!annual && <><ArrowButton direction="previous" label={t('previous_cell')} disabled={!previous}
@@ -54,6 +54,6 @@ export function GoalEditor({target, data, onText, onToggle, onNavigate, onClose,
           <span className="input-position nav-value" aria-live="polite" aria-atomic="true">{target.index + 1} / 9</span>
           <ArrowButton direction="next" label={t('next_cell')} disabled={!next}
             onPointerDown={event => event.preventDefault()} onClick={() => next && onNavigate(next)}/></>}
-      </div><button className="sheet-done" onClick={onClose}>{t('done')}</button></footer>
+      </div><Button variant="primary" className="sheet-done" onClick={onClose}>{t('done')}</Button></footer>
   </Modal>;
 }
