@@ -219,10 +219,6 @@
     background: var(--menu-hover);
   }
 
-  .settings-popover .palette-option:hover:not(:disabled) {
-    background: var(--menu-hover);
-  }
-
   .export-menu .export-row:hover:not(:disabled) {
     background: var(--menu-hover);
   }
