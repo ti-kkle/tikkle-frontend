@@ -6,6 +6,7 @@ import {NextIntlClientProvider} from 'next-intl';
 import ko from '../messages/ko.json';
 import {CopyLinkDialog} from '../src/features/sharing/copy-link-dialog';
 import {MandalartApp} from '../src/features/mandalart/components/mandalart-app';
+import {CustomPaletteActions} from '../src/features/settings/custom-palette-actions';
 import * as backup from '../src/features/sharing/backup';
 import {useMandalartStorage} from '../src/features/mandalart/hooks/use-mandalart-storage';
 import {useSharedSnapshot} from '../src/features/sharing/use-shared-snapshot';
@@ -58,6 +59,25 @@ function DialogHarness() {
 }
 
 describe('shared modal keyboard behavior', () => {
+  it('opens palette actions from the keyboard and restores focus after Escape', () => {
+    const onEdit = vi.fn(), onDelete = vi.fn();
+    render(<NextIntlClientProvider locale="ko" messages={ko} timeZone="Asia/Seoul">
+      <CustomPaletteActions name="Test" onEdit={onEdit} onDelete={onDelete}/>
+    </NextIntlClientProvider>);
+    const trigger = screen.getByRole('button', {name: 'Test 메뉴'});
+    trigger.focus();
+    fireEvent.keyDown(trigger, {key: 'ArrowDown'});
+    const edit = screen.getByRole('menuitem', {name: 'Test 수정'});
+    const remove = screen.getByRole('menuitem', {name: 'Test 삭제'});
+    expect(document.activeElement).toBe(edit);
+    fireEvent.keyDown(edit, {key: 'ArrowDown'});
+    expect(document.activeElement).toBe(remove);
+    fireEvent.keyDown(remove, {key: 'Escape'});
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(onEdit).not.toHaveBeenCalled(); expect(onDelete).not.toHaveBeenCalled();
+  });
+
   it('tracks the visible viewport when the keyboard opens, pans and closes', () => {
     const viewport = Object.assign(new EventTarget(), {height: 700, offsetTop: 0});
     vi.stubGlobal('visualViewport', viewport);
@@ -114,6 +134,42 @@ describe('shared modal keyboard behavior', () => {
 });
 
 describe('editor and shared snapshot integration', () => {
+  it('creates a named palette, cancels edits, selects a built-in palette and confirms deletion', () => {
+    const year = new Date().getFullYear();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko', years: {[year]: createYear()}})));
+    render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '설정'}));
+    fireEvent.click(screen.getByRole('button', {name: /^팔레트/}));
+    fireEvent.click(screen.getByRole('button', {name: /내 팔레트 만들기/}));
+    const name = screen.getByRole('textbox', {name: '팔레트 이름'});
+    const core = screen.getByLabelText('핵심 목표 색');
+    expect(name.compareDocumentPosition(core) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(name, {target: {value: 'My test palette'}});
+    fireEvent.change(core, {target: {value: '#ffffff'}});
+    fireEvent.click(screen.getByRole('button', {name: '저장'}));
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.customPalettes[0].name).toBe('My test palette');
+    expect(saved.years[year].customPalette.core).toBe('#ffffff');
+    expect(screen.getByRole('radio', {name: 'My test palette'}).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('button', {name: 'My test palette 메뉴'}));
+    fireEvent.click(screen.getByRole('menuitem', {name: 'My test palette 수정'}));
+    fireEvent.change(screen.getByRole('textbox', {name: '팔레트 이름'}), {target: {value: 'Discard me'}});
+    fireEvent.click(screen.getByRole('button', {name: '취소'}));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).customPalettes[0].name).toBe('My test palette');
+    fireEvent.click(screen.getByRole('radio', {name: '블루'}));
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.years[year].palette).toBe('blue');
+    expect(saved.years[year].customPalette).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', {name: 'My test palette 메뉴'}));
+    fireEvent.click(screen.getByRole('menuitem', {name: 'My test palette 삭제'}));
+    fireEvent.click(screen.getByRole('button', {name: '취소'}));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).customPalettes).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', {name: 'My test palette 메뉴'}));
+    fireEvent.click(screen.getByRole('menuitem', {name: 'My test palette 삭제'}));
+    fireEvent.click(screen.getByRole('button', {name: '삭제'}));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).customPalettes).toEqual([]);
+  });
+
   it('keeps settings selection functional through the shared menu, header and option components', () => {
     const year = new Date().getFullYear();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateStorage({locale: 'ko', years: {[year]: createYear()}})));

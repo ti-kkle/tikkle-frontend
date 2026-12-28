@@ -7,6 +7,7 @@
     --control-color: var(--color-gray-550);
     --control-disabled: var(--color-gray-225);
     --menu-hover: var(--color-gray-75);
+    --menu-pressed: var(--color-gray-125);
     --menu-border: var(--color-gray-125);
     --menu-surface: var(--color-white);
     --menu-text: var(--color-gray-950);
@@ -25,6 +26,7 @@
     --control-color: var(--color-gray-400);
     --control-disabled: var(--color-gray-700);
     --menu-hover: var(--color-slate-800);
+    --menu-pressed: var(--color-slate-650);
     --menu-border: var(--color-slate-650);
     --menu-surface: var(--color-slate-900);
     --menu-text: var(--color-gray-120);
@@ -36,6 +38,7 @@
     --danger-text: var(--color-red-700);
     --danger-surface: var(--color-red-700);
     --danger-hover: var(--color-red-800);
+    --danger-hover-surface: var(--color-red-50);
     --toast-surface: var(--color-gray-900);
     --toast-text: var(--color-white);
     --export-background: var(--color-gray-50);
@@ -48,6 +51,7 @@
   }
   body.dark {
     --danger-text: var(--color-red-300);
+    --danger-hover-surface: var(--color-red-900-muted);
     --toast-surface: var(--color-slate-750);
     --toast-text: var(--color-slate-100);
   }

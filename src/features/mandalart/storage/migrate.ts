@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {yearSchema} from '../model/schemas';
+import {yearSchema, customPaletteListSchema} from '../model/schemas';
 import {createYear} from '../model/mandalart';
 import {sectorPositions, type YearData, type StoredState, type Locale, type Theme} from '../model/types';
 
@@ -60,5 +60,5 @@ export function migrateStorage(raw: unknown, languages: readonly string[] = []):
       years[key] = normalizeYear(year);
     }
   }
-  return {version: 2, years, locale: resolveLocale(value.locale ?? value.lang, languages), theme};
+  return {version: 2, ...(value.customPalettes === undefined ? {} : {customPalettes: customPaletteListSchema.parse(value.customPalettes)}), years, locale: resolveLocale(value.locale ?? value.lang, languages), theme};
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import {DialogActions} from './dialog-actions';
 import {useId, useRef, type ReactNode} from 'react';
 import {Button} from './button';
 import {Modal} from './modal';
@@ -24,9 +25,9 @@ export function ConfirmDialog({title, children, cancelLabel, confirmLabel, onClo
     <h2 id={titleId}>{title}</h2>
     {children}
     {backup && <Button variant="text" onClick={backup.onSave}>{backup.label}</Button>}
-    <div className="dialog-actions">
+    <DialogActions>
       <Button ref={cancel} variant="secondary" onClick={onClose}>{cancelLabel}</Button>
       <Button variant={dangerous ? 'danger' : 'primary'} disabled={disabled} onClick={onConfirm}>{confirmLabel}</Button>
-    </div>
+    </DialogActions>
   </Modal>;
 }

@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {normalizeYear} from '../mandalart/storage/migrate';
-import {yearSchema} from '../mandalart/model/schemas';
+import {yearSchema, customPaletteSchema} from '../mandalart/model/schemas';
 import {createYear} from '../mandalart/model/mandalart';
 import type {Snapshot,YearData} from '../mandalart/model/types';
 const snapshotSchema = z.object({year:z.number().int().min(1).max(9999),data:yearSchema});
@@ -8,7 +8,7 @@ const itemTuple = z.tuple([z.number().int().min(0).max(8), z.string().max(160), 
 const compactSchema = z.tuple([
   z.number().int().min(1).max(9999), z.string().max(160),
   z.enum(['mono', 'sage', 'blue', 'rose']), z.enum(['private', 'unlisted', 'public']),
-  z.array(z.tuple([z.number().int().min(0).max(8), z.string().max(160), z.array(itemTuple).max(9)])).max(8)
+  z.array(z.tuple([z.number().int().min(0).max(8), z.string().max(160), z.array(itemTuple).max(9)])).max(8), customPaletteSchema.optional()
 ]);
 export function encodeSnapshot(year:number,data:YearData):string{
   const sectors = Object.entries(data.sectors).flatMap(([group, sector]) => {
@@ -16,7 +16,7 @@ export function encodeSnapshot(year:number,data:YearData):string{
       ? [[index, item.text, item.done, ...(item.completedAt === undefined ? [] : [item.completedAt])]] : []);
     return sector.title || items.length ? [[Number(group), sector.title, items]] : [];
   });
-  const bytes = new TextEncoder().encode(JSON.stringify([year, data.title, data.palette, data.visibility, sectors]));
+  const bytes = new TextEncoder().encode(JSON.stringify([year, data.title, data.palette, data.visibility, sectors, ...(data.customPalette ? [data.customPalette] : [])]));
   return '2.' + btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/, '');
 }
 export function decodeSnapshot(hash:string):Snapshot|null{
@@ -25,8 +25,8 @@ export function decodeSnapshot(hash:string):Snapshot|null{
   if (hash.startsWith('#share=2.')) {
     const encoded = hash.slice(9).replaceAll('-', '+').replaceAll('_', '/');
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded), c => c.charCodeAt(0))));
-    const [year, title, palette, visibility, sectors] = compactSchema.parse(raw);
-    const data = {...createYear(), title, palette, visibility};
+    const [year, title, palette, visibility, sectors, customPalette] = compactSchema.parse(raw);
+    const data = {...createYear(), title, palette, visibility, ...(customPalette ? {customPalette} : {})};
     const seen = new Set<number>();
     for (const [group, name, items] of sectors) {
       if (group === 4 || seen.has(group)) throw new Error('Invalid sector');
