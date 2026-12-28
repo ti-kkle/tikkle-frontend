@@ -114,6 +114,9 @@
   .settings-popover :is(.settings-row,.settings-choice,.palette-option):active:not(:disabled) {
     background: var(--menu-hover);
   }
+  .settings-popover :is(.settings-choice,.palette-option)[aria-checked="true"] {
+    background: var(--menu-hover);
+  }
   .settings-popover .settings-heading:has(.nav-arrow) {
     /* Move the complete back-and-title group without changing its spacing. */
     transform: translateX(var(--offset-back-navigation));
