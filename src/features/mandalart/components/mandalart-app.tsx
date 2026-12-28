@@ -20,7 +20,7 @@ import {useMandalartStorage} from '../hooks/use-mandalart-storage';
 import {useWideLayout} from '../hooks/use-wide-layout';
 import {useEditorPopover} from '../hooks/use-editor-popover';
 import {createYear, getCell, setCell, toggleGoal} from '../model/mandalart';
-import {palettes} from '../model/palettes';
+import {resolvePalette, textColor, saveCustomPalette, deleteCustomPalette} from '../model/custom-palettes';
 import type {EditorTarget, Snapshot, StoredState, YearData} from '../model/types';
 import {GoalGrid} from './goal-grid';
 import {GoalEditor} from './goal-editor';
@@ -54,8 +54,8 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
   const fullView = wide || full;
   const data = snapshot?.data || store.years[year] || createYear();
   const readOnly = Boolean(snapshot) || blocked;
-  const palette = palettes[data.palette];
-  const style = {'--core-color': palette.core, '--title-color': palette.title} as CSSProperties;
+  const palette = resolvePalette(data);
+  const style = {'--core-color': palette.core, '--title-color': palette.title, ...(data.customPalette ? {'--custom-core-text': textColor(palette.core), '--custom-title-text': textColor(palette.title)} : {})} as CSSProperties;
   const actions = useSharingActions(year, data, notify);
   useAppearance(store.locale, store.theme);
 
@@ -97,7 +97,11 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
       {snapshot && <Button className="shared-exit mt-4 text-sm text-neutral-500 underline" onClick={() => {location.hash = '';}}>{t('create_own')}</Button>}
       {popup === 'settings' && <SettingsPopover store={store} palette={data.palette} readOnly={readOnly}
         onLocale={locale => update(current => ({...current, locale}))} onTheme={theme => update(current => ({...current, theme}))}
-        onPalette={palette => change(current => ({...current, palette}))} onClose={closePopup}
+        onPalette={palette => change(current => {const next = {...current, palette}; delete next.customPalette; return next;})}
+        customPalette={data.customPalette}
+        onCustomSelect={customPalette => change(current => ({...current, customPalette}))}
+        onCustomSave={customPalette => {if (!readOnly) update(current => saveCustomPalette(current, year, customPalette));}}
+        onCustomDelete={id => {if (!readOnly) update(current => deleteCustomPalette(current, id));}} onClose={closePopup}
         onReset={() => {if (!readOnly) {setResetYear(year); closePopup();}}}/>}
       {popup === 'share' && <SharePopover visibility={data.visibility} readOnly={readOnly}
         onVisibility={visibility => change(current => ({...current, visibility}))}
@@ -127,7 +131,7 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
         const saved = restore(current => {
           const previous = current.years[resetYear] || createYear();
           return {...current, years: {...current.years, [resetYear]: {
-            ...createYear(), palette: previous.palette, visibility: previous.visibility
+            ...createYear(), palette: previous.palette, visibility: previous.visibility, ...(previous.customPalette ? {customPalette: previous.customPalette} : {})
           }}};
         });
         if (saved) {setResetYear(null); notify('year_reset');}

@@ -71,6 +71,8 @@
     --space-78: 78px;
     --offset-back-navigation: -19.46px;
     --space-negative-12: -12px;
+    --size-palette-preview: 204px;
+    --size-input-compact: 40px;
     --size-mobile-editor-width: 400px;
   }
 }

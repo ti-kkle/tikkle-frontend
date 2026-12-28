@@ -1,5 +1,5 @@
 import {getCell} from '../mandalart/model/mandalart';
-import {palettes} from '../mandalart/model/palettes';
+import {resolvePalette, textColor} from '../mandalart/model/custom-palettes';
 import type {YearData} from '../mandalart/model/types';
 
 // Measure the same full-board CSS even when the user is currently in sector view.
@@ -37,7 +37,7 @@ export async function exportPNG(year: number, data: YearData, fallbackTitle: str
   const geometry = measureBoard();
   const canvas = document.createElement('canvas'); canvas.width = 1800; canvas.height = 2100;
   const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
-  const palette = palettes[data.palette];
+  const palette = resolvePalette(data);
   const tokens = getComputedStyle(document.documentElement);
   const color = (role: string) => tokens.getPropertyValue(`--export-${role}`).trim();
   const font = (role: string) => parseFloat(tokens.getPropertyValue(`--font-export-${role}`));
@@ -66,7 +66,9 @@ export async function exportPNG(year: number, data: YearData, fallbackTitle: str
     while ((lines.length * fontSize * 1.3 > r.height - 18 || lines.some(line => ctx.measureText(line).width > r.width - 18)) && fontSize > 1) {
       fontSize -= 0.5; lines = wrap(fontSize);
     }
-    ctx.fillStyle = core ? color('cell') : color('text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = data.customPalette && (c.done || core || i === 4 || g === 4)
+      ? textColor(c.done ? palette.completed : core ? palette.core : palette.title)
+      : core ? color('cell') : color('text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     lines.forEach((line, j) => ctx.fillText(line, x + r.width / 2, y + r.height / 2 + (j - (lines.length - 1) / 2) * fontSize * 1.3));
   }
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = `${font('footer')}px ${family}`; ctx.fillStyle = color('footer');

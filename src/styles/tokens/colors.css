@@ -1,6 +1,8 @@
 /* Primitive colors. Prefer role-based theme variables in components. */
 @layer base {
   :root {
+    --color-red-50: #fff1f2;
+    --color-red-900-muted: #472b31;
     --color-black: #000;
     --color-gray-990: #050505;
     --color-gray-950: #111;

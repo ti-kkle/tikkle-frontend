@@ -53,6 +53,7 @@ export function useEditorPopover() {
   }, [popup]);
   useEffect(() => {
     const outside = (event: PointerEvent) => {
+      if (document.querySelector('[aria-modal="true"]')) return;
       if (event.target instanceof Element && !event.target.closest('.popover,[data-popup]')) setPopup(null);
     };
     const escape = (event: KeyboardEvent) => {if (event.key === 'Escape') setPopup(null);};

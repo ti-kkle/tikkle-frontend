@@ -330,4 +330,24 @@
     outline: var(--space-3) solid var(--color-focus-blue);
     outline-offset: var(--space-3);
   }
+  /* All confirmation and form actions use the same button geometry and roles. */
+  .dialog-actions {
+    gap: var(--space-8);
+  }
+  .dialog-actions>.ui-button {
+    min-height: var(--control-size);
+    padding: 0 var(--space-20);
+    border: 0;
+    border-radius: var(--radius-999);
+    font-size: var(--font-size-13);
+  }
+  .dialog-actions>.ui-button[data-variant="secondary"] {
+    background: var(--menu-hover);
+    color: var(--menu-text);
+  }
+  .dialog-actions>.ui-button[data-variant="primary"] {
+    background: var(--primary-surface);
+    color: var(--primary-text);
+  }
+
 }
