@@ -18,7 +18,7 @@ export function GoalGrid({data,year,full,onCell,onSwipe,sector}:Props){
     return <button type="button" key={`${group}-${index}`} className={`cell ${index===4?'center ':''}${(index===4||group===4)&&!core?'sector-label ':''}${core?'core ':''}${!item.text?'empty':''}`}
       data-cell={`${group},${index}`} disabled={core} aria-label={core?String(year):item.text||t('empty_goal_edit')}
       title={core?String(year):item.text||undefined}
-      style={item.done?{background:palettes[data.palette].completed,color:'#111'}:undefined}
+      style={item.done?{background:palettes[data.palette].completed,color:'var(--color-gray-950)'}:undefined}
       onClick={()=>{if(Date.now()>=suppressUntil.current)onCell(group,index);}}>
       <span className="cell-text" aria-hidden="true">{core?year:item.text||((full||index===4)?'':'-')}</span>
     </button>;

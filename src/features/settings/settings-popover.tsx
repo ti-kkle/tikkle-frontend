@@ -14,10 +14,10 @@ export function PaletteDots({id}: {id: PaletteId}) {
 interface Props {
   store: StoredState; palette: PaletteId; readOnly: boolean;
   onLocale: (locale: Locale) => void; onTheme: (theme: Theme) => void;
-  onPalette: (palette: PaletteId) => void; onClose: () => void;
+  onPalette: (palette: PaletteId) => void; onClose: () => void; onReset: () => void;
 }
 
-export function SettingsPopover({store, palette, readOnly, onLocale, onTheme, onPalette, onClose}: Props) {
+export function SettingsPopover({store, palette, readOnly, onLocale, onTheme, onPalette, onClose, onReset}: Props) {
   const t = useTranslations();
   const [view, setView] = useState<'home' | 'language' | 'display' | 'palette'>('home');
   const names = {ko: '한국어', en: 'English'};
@@ -30,6 +30,7 @@ export function SettingsPopover({store, palette, readOnly, onLocale, onTheme, on
       <button className="settings-row" onClick={() => setView('language')}><span>{t('language')}</span><span className="settings-value">{names[store.locale]}</span><span className="settings-chevron">›</span></button>
       <button className="settings-row" onClick={() => setView('display')}><span>{t('display_mode')}</span><span className="settings-value">{t(`mode_${store.theme}`)}</span><span className="settings-chevron">›</span></button>
       <button className="settings-row" disabled={readOnly} onClick={() => setView('palette')}><span>{t('palette_title')}</span><span className="settings-value"><PaletteDots id={palette}/></span><span className="settings-chevron">›</span></button>
+      <button className="settings-row settings-reset" disabled={readOnly} onClick={onReset}><span>{t('reset_selected_year')}</span></button>
     </div> : <div className={view === 'palette' ? 'palette-options' : 'settings-options'} role="radiogroup" aria-label={title}>
       {view === 'language' ? (['ko', 'en'] as const).map(locale => <button key={locale} className="settings-choice" role="radio" aria-checked={store.locale === locale} lang={locale} onClick={() => onLocale(locale)}><span>{names[locale]}</span><span className="palette-selected" aria-hidden="true">✓</span></button>)
         : view === 'display' ? (['light', 'dark', 'system'] as const).map(theme => <button key={theme} className="settings-choice" role="radio" aria-checked={store.theme === theme} onClick={() => onTheme(theme)}><span>{t(`mode_${theme}`)}</span><span className="palette-selected" aria-hidden="true">✓</span></button>)

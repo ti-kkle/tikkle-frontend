@@ -6,6 +6,7 @@ import {NextIntlClientProvider} from 'next-intl';
 import ko from '../messages/ko.json';
 import {CopyLinkDialog} from '../src/features/sharing/copy-link-dialog';
 import {MandalartApp} from '../src/features/mandalart/components/mandalart-app';
+import * as backup from '../src/features/sharing/backup';
 import {useMandalartStorage} from '../src/features/mandalart/hooks/use-mandalart-storage';
 import {useSharedSnapshot} from '../src/features/sharing/use-shared-snapshot';
 import {encodeSnapshot} from '../src/features/sharing/snapshot';
@@ -113,6 +114,42 @@ describe('shared modal keyboard behavior', () => {
 });
 
 describe('editor and shared snapshot integration', () => {
+  it('backs up and resets only the selected year after confirmation, preserving preferences', () => {
+    const year = new Date().getFullYear();
+    const currentYear = {...setCell(createYear(), 0, 0, 'Keep until confirmed'), title: 'Annual goal', palette: 'blue' as const, visibility: 'unlisted' as const};
+    const other = {...createYear(), title: 'Other year'};
+    const current = migrateStorage({locale: 'ko', theme: 'dark', years: {[year]: currentYear, [year - 1]: other}});
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    const download = vi.spyOn(backup, 'downloadBackup').mockImplementation(() => {});
+    render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '설정'}));
+    fireEvent.click(screen.getByRole('button', {name: '선택한 연도 초기화'}));
+    expect(document.activeElement).toBe(screen.getByRole('button', {name: '취소'}));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).years[year].title).toBe('Annual goal');
+    fireEvent.click(screen.getByRole('button', {name: /백업 파일 저장/}));
+    expect(download).toHaveBeenCalledWith({...current, years: {[year]: current.years[year]}});
+    expect(screen.getByRole('dialog')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', {name: '초기화'}));
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(migrateStorage(saved).years[year]).toEqual(migrateStorage({years: {[year]: {...createYear(), palette: 'blue', visibility: 'unlisted'}}}).years[year]);
+    expect(saved.years[year - 1]).toEqual(current.years[year - 1]);
+    expect(saved.locale).toBe('ko'); expect(saved.theme).toBe('dark');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    download.mockRestore();
+  });
+
+  it('does not modify any data when a year reset is cancelled', () => {
+    const year = new Date().getFullYear();
+    const raw = JSON.stringify(migrateStorage({locale: 'ko', years: {[year]: {...createYear(), title: 'Keep me'}}}));
+    localStorage.setItem(STORAGE_KEY, raw);
+    render(<MandalartApp/>);
+    fireEvent.click(screen.getByRole('button', {name: '설정'}));
+    fireEvent.click(screen.getByRole('button', {name: '선택한 연도 초기화'}));
+    fireEvent.click(screen.getByRole('button', {name: '취소'}));
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('confirms replacement of overlapping backup years and preserves dark mode and other years', async () => {
     const year = new Date().getFullYear();
     const current = migrateStorage({locale: 'ko', theme: 'dark', years: {

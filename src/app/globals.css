@@ -1,7 +1,8 @@
 @import "tailwindcss";
+@import "../styles/tokens/index.css";
 @import "../styles/workspace.css";
 
-/* Global reset, typography and theme tokens only. */
+/* Global reset only. Shared design values live in styles/tokens/. */
 @layer base {
   * {
     box-sizing: border-box;
@@ -26,8 +27,8 @@
   }
 
   button:focus-visible {
-    outline: 3px solid #7583ff;
-    outline-offset: 3px;
+    outline: var(--space-3) solid var(--color-focus-blue);
+    outline-offset: var(--space-3);
   }
 
   html {
@@ -39,32 +40,8 @@
     margin: 0;
     min-height: 100dvh;
     background: var(--app-background);
-    font-family: Arial,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-    color: #050505;
+    font-family: var(--font-family-sans);
+    color: var(--color-gray-990);
   }
 
-  :root {
-    --app-background: #f9f9f9;
-    --control-size: 44px;
-    --nav-value-width: 36px;
-    --control-color: #888;
-    --control-disabled: #ccc;
-    --menu-hover: #f5f5f5;
-    --menu-border: #ededed;
-    --menu-surface: #fff;
-    --menu-row-height: 48px;
-    --menu-font-size: 13px;
-  }
-
-  :root.dark {
-    --app-background: #1c1c1e;
-  }
-
-  body.dark {
-    --control-color: #aaa;
-    --control-disabled: #555;
-    --menu-hover: #353538;
-    --menu-border: #414144;
-    --menu-surface: #29292c;
-  }
 }

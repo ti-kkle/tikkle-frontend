@@ -1,0 +1,23 @@
+/* Shared corner radii, including circular and pill shapes. */
+@layer base {
+  :root {
+    --radius-22: 22px;
+    --radius-14: 14px;
+    --radius-40: 40px;
+    --radius-25: 25px;
+    --radius-12: 12px;
+    --radius-30: 30px;
+    --radius-18: 18px;
+    --radius-10: 10px;
+    --radius-8: 8px;
+    --radius-circle: 50%;
+    --radius-4: 4px;
+    --radius-999: 999px;
+    --radius-20: 20px;
+    --radius-24: 24px;
+    --radius-99: 99px;
+    --radius-9: 9px;
+    --radius-16: 16px;
+    --radius-6: 6px;
+  }
+}

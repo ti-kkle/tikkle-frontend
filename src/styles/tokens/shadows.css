@@ -1,0 +1,17 @@
+/* Elevation and inset shadows. Named elevations retain existing rendering. */
+@layer base {
+  :root {
+    --shadow-popover-legacy: 0 16px 35px var(--color-overlay-13);
+    --shadow-dialog: 0 20px 70px var(--color-overlay-20);
+    --shadow-toast: 0 6px 24px var(--color-overlay-33);
+    --shadow-app: 0 0 50px var(--color-overlay-27);
+    --shadow-current-year-light: inset 0 0 0 1.5px var(--color-black);
+    --shadow-popover: 0 12px 36px var(--color-overlay-09);
+    --shadow-selected-control: 0 1px 3px var(--color-overlay-05-strong);
+    --shadow-bottom-sheet: 0 -8px 40px var(--color-overlay-05);
+    --shadow-color-swatch: inset 0 0 0 1px var(--color-overlay-02);
+    --shadow-switch-thumb: 0 1px 3px var(--color-overlay-13);
+    --shadow-current-year-dark: inset 0 0 0 1.5px var(--color-gray-175);
+    --shadow-editor: 0 16px 48px var(--color-overlay-13);
+  }
+}

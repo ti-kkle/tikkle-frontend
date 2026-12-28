@@ -12,7 +12,7 @@ export function useAppearance(locale: Locale, theme: Theme) {
       document.body.classList.toggle('dark', dark);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1c1c1e' : '#f9f9f9');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).backgroundColor);
     }
     apply();
     media.addEventListener('change', apply);

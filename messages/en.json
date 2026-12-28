@@ -91,9 +91,19 @@
   "save_image_full_description": "Saves the full Mandalart for the selected year.",
   "restore_backup": "Restore backup",
   "restore_years": "Years to restore: {years}",
-  "restore_overwrite": "Current content for {years} will be replaced with the backup.",
+  "restore_overwrite": "Current content will be replaced with the backup.",
   "restore_preserve_settings": "Other years, language and appearance stay the same. Current data is temporarily saved in this browser before restoring. Clearing browser data removes that copy; use the button below to also keep a file.",
   "backup_current_data": "Save a backup of current data",
   "restore_failed": "Could not restore. Current content was kept. Check browser storage space.",
-  "empty_backup": "This backup has no years to restore."
+  "empty_backup": "This backup has no years to restore.",
+  "reset_selected_year": "Reset selected year",
+  "reset_year_title": "Reset your {year} Mandalart?",
+  "reset_year_description": "All goals and completion records for this year will be deleted.",
+  "reset_year_preserve": "Other years, the palette, visibility, language and appearance will stay unchanged.",
+  "reset_year_backup_note": "Save your {year} content before resetting.",
+  "reset": "Reset",
+  "year_reset": "The selected year’s Mandalart has been reset.",
+  "reset_failed": "Could not reset. Your content is unchanged. Please check browser storage.",
+  "reset_year_warning": "This cannot be undone.",
+  "reset_year_backup_link": "Save a backup before resetting"
 }

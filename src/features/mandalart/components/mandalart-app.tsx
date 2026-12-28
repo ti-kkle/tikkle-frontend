@@ -6,6 +6,7 @@ import ko from '../../../../messages/ko.json';
 import en from '../../../../messages/en.json';
 import {ArrowButton} from '@/components/ui/arrow-button';
 import {Toast, useToast} from '@/components/ui/toast';
+import {ResetYearDialog} from '@/features/settings/reset-year-dialog';
 import {SettingsPopover} from '@/features/settings/settings-popover';
 import {useAppearance} from '@/features/settings/use-appearance';
 import {SharePopover} from '@/features/sharing/share-popover';
@@ -44,6 +45,7 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
   const [year, setYear] = useState(() => snapshot?.year || new Date().getFullYear());
   const [sector, setSector] = useState(0);
   const [full, setFull] = useState(true);
+  const [resetYear, setResetYear] = useState<number | null>(null);
   const [target, setTarget] = useState<EditorTarget | null>(null);
   const {popup, closePopup, togglePopup} = useEditorPopover();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -94,7 +96,8 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
       {snapshot && <button className="shared-exit mt-4 text-sm text-neutral-500 underline" onClick={() => {location.hash = '';}}>{t('create_own')}</button>}
       {popup === 'settings' && <SettingsPopover store={store} palette={data.palette} readOnly={readOnly}
         onLocale={locale => update(current => ({...current, locale}))} onTheme={theme => update(current => ({...current, theme}))}
-        onPalette={palette => change(current => ({...current, palette}))} onClose={closePopup}/>}
+        onPalette={palette => change(current => ({...current, palette}))} onClose={closePopup}
+        onReset={() => {if (!readOnly) {setResetYear(year); closePopup();}}}/>}
       {popup === 'share' && <SharePopover visibility={data.visibility} readOnly={readOnly}
         onVisibility={visibility => change(current => ({...current, visibility}))}
         onPNG={() => {closePopup(); void actions.savePNG();}} onShare={() => void actions.share()}
@@ -116,6 +119,19 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
       onText={value => change(current => target === 'annual' ? {...current, title: value} : setCell(current, target.group, target.index, value))}
       onToggle={() => {if (target !== 'annual') change(current => toggleGoal(current, target.group, target.index));}}
       onNavigate={setTarget} onClose={() => setTarget(null)}/>}
+    {resetYear !== null && <ResetYearDialog year={resetYear} disabled={readOnly} onClose={() => setResetYear(null)}
+      onBackup={() => downloadBackup({...store, years: {[resetYear]: store.years[resetYear] || createYear()}})}
+      onReset={() => {
+        if (readOnly) return;
+        const saved = restore(current => {
+          const previous = current.years[resetYear] || createYear();
+          return {...current, years: {...current.years, [resetYear]: {
+            ...createYear(), palette: previous.palette, visibility: previous.visibility
+          }}};
+        });
+        if (saved) {setResetYear(null); notify('year_reset');}
+        else notify('reset_failed');
+      }}/>}
     {actions.copyURL && <CopyLinkDialog url={actions.copyURL} onClose={actions.closeCopy}/>}
   </>;
 }
