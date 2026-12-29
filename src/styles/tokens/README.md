@@ -1,27 +1,27 @@
-# tikkle design tokens
+# tikkle 디자인 토큰
 
-`index.css` imports all CSS tokens before `workspace.css`. The reset in `app/globals.css` and every workspace component use these shared variables.
+`index.css`는 `workspace.css`보다 먼저 모든 CSS 토큰을 불러옵니다. `app/globals.css`의 초기화 스타일과 작업 화면 컴포넌트는 이 공통 변수를 사용합니다.
 
-| File | Responsibility |
+| 파일 | 역할 |
 | --- | --- |
-| `colors.css` | Primitive neutral, accent and translucent colors |
-| `themes.css` | Semantic roles for light/dark: surfaces, text, buttons, alerts and export colors |
-| `spacing.css` | Pixel spacing, control sizes, layout dimensions and optical alignment offsets |
-| `typography.css` | Font family, sizes, weights and line heights |
-| `radii.css` | Corner radii, circles and pills |
-| `shadows.css` | Named elevation and inset shadows |
-| `palettes.ts` | Shared Mandalart palettes for the grid, palette picker and PNG renderer |
+| `colors.css` | 기본 무채색·강조색·반투명 색상 |
+| `themes.css` | 라이트·다크 모드의 배경·글자·버튼·알림·이미지 저장 색상 |
+| `spacing.css` | 간격·컨트롤 크기·레이아웃 치수·시각적 정렬 보정값 |
+| `typography.css` | 글꼴·글자 크기·굵기·줄 높이 |
+| `radii.css` | 모서리 반지름과 원형·알약형 형태 |
+| `shadows.css` | 높이감과 안쪽 효과를 표현하는 그림자 |
+| `palettes.ts` | 그리드·팔레트 선택기·PNG 저장에서 공유하는 만다라트 팔레트 |
 
-## Usage
+## 사용 방법
 
-Prefer a semantic role such as `var(--menu-surface)` or `var(--menu-muted)` when one exists. Use a primitive only for a specific fixed color. Define new reusable values here rather than adding literal colors or pixel values to components.
+의미에 맞는 변수가 있으면 `var(--menu-surface)`나 `var(--menu-muted)`를 우선 사용합니다. 고정 색상이 필요한 경우에만 기본 색상 변수를 사용합니다. 재사용할 값은 컴포넌트에 색상 코드나 픽셀 값을 직접 추가하지 말고 이 폴더에 정의합니다.
 
-Use `var(--space-12)`, `var(--font-size-13)`, `var(--radius-10)` and `var(--shadow-popover)` for component spacing, text, corners and elevation. Layout dimensions use `--size-*`; exact icon alignment corrections use `--offset-*`.
+컴포넌트의 간격·글자·모서리·그림자에는 각각 `var(--space-12)`·`var(--font-size-13)`·`var(--radius-10)`·`var(--shadow-popover)`처럼 토큰을 사용합니다. 레이아웃 치수는 `--size-*`로 정의하고 아이콘의 세밀한 정렬 보정에는 `--offset-*`을 사용합니다.
 
-Light values are defined on `:root`; `body.dark` overrides theme roles. The root `.dark` class controls the page background and browser chrome. PNG export intentionally reads the fixed light `--export-*` roles rather than inheriting the currently selected UI theme.
+라이트 모드 값은 `:root`에 정의하고 `body.dark`에서 테마별 역할을 재정의합니다. 루트의 `.dark` 클래스는 페이지 배경과 브라우저 테마 색상을 제어합니다. PNG 저장은 현재 화면 테마 대신 고정된 라이트 모드의 `--export-*` 값을 사용합니다.
 
-## Responsive behavior
+## 반응형 동작
 
-Media query thresholds remain literal (`599px` / `600px`, plus the existing small-screen adjustments) because CSS custom properties cannot be substituted into media conditions. Responsive selectors choose from shared token values; fluid percentages, viewport/container units and text-fit calculations stay in the layout code.
+CSS 사용자 정의 속성은 미디어 쿼리 조건에 사용할 수 없으므로 화면 너비 기준인 `599px`와 `600px` 및 작은 화면 보정값은 직접 표기합니다. 반응형 선택자에서는 공통 토큰 값을 사용합니다. 가변 백분율·뷰포트 및 컨테이너 단위·글자 크기 맞춤 계산은 레이아웃 코드에 둡니다.
 
-The migration preserves existing exact values, including legacy scale entries. Do not round optical offsets or remove older values without checking the rendered layout at mobile, tablet and desktop widths.
+기존 크기 체계를 포함해 정확한 값을 유지합니다. 시각적 정렬 보정값을 반올림하거나 이전 값을 삭제할 때는 모바일·태블릿·데스크톱 화면의 실제 배치를 먼저 확인합니다.
