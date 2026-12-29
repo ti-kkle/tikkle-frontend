@@ -1,13 +1,7 @@
-/* Ordered component styles. Keep this order to preserve the cascade. */
+/* Board/workspace geometry and motion only. UI components use Tailwind utilities. */
 @import "./components/foundation.css";
 @import "./components/workspace-layout.css";
 @import "./components/editor.css";
-@import "./components/preferences.css";
 @import "./components/theme-foundation.css";
-@import "./components/controls.css";
 @import "./components/responsive.css";
-@import "./components/alignment.css";
-@import "./components/dialogs.css";
-@import "./components/themes.css";
-@import "./components/separators.css";
 @import "./components/custom-palettes.css";

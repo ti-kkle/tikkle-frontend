@@ -42,15 +42,15 @@ export function CustomPaletteActions({name, onEdit, onDelete}: {name: string; on
     items[next].focus();
   }
 
-  return <div ref={root} className="custom-palette-actions">
-    <Button ref={trigger} className="custom-palette-more" aria-label={t('custom_palette_actions', {name})}
+  return <div ref={root} className="relative shrink-0">
+    <Button ref={trigger} className="grid size-(--control-size) place-items-center rounded-[10px] border-0 bg-transparent p-0 text-[length:var(--font-size-18)] leading-none text-control shadow-none hover:bg-menu-hover active:bg-menu-hover aria-expanded:bg-menu-hover" aria-label={t('custom_palette_actions', {name})}
       aria-haspopup="menu" aria-expanded={open} onClick={() => open ? close() : show()}
       onKeyDown={event => {if (event.key === 'ArrowDown') {event.preventDefault(); show();}}}>⋯</Button>
-    {open && <div ref={menu} className={`custom-palette-menu${above ? ' opens-above' : ''}`} role="menu"
+    {open && <div ref={menu} className={`absolute right-0 z-1 min-w-[110px] rounded-[10px] border border-menu-border bg-menu-surface p-1 ${above ? 'bottom-[calc(100%-4px)]' : 'top-[calc(100%-4px)]'}`} role="menu"
       aria-label={t('custom_palette_actions', {name})} onKeyDown={navigate}>
-      <Button role="menuitem" aria-label={t('custom_palette_edit_named', {name})} onClick={() => {close(); onEdit();}}>{t('custom_palette_edit_action')}</Button>
-      <div className="custom-palette-menu-divider" role="separator" />
-      <Button role="menuitem" className="custom-palette-delete" aria-label={t('custom_palette_delete_named', {name})}
+      <Button role="menuitem" className="block min-h-(--control-size) w-full rounded-md border-0 bg-transparent px-3 py-2 text-left text-[length:var(--menu-font-size)] text-menu-text hover:bg-menu-hover focus-visible:bg-menu-hover active:bg-menu-pressed" aria-label={t('custom_palette_edit_named', {name})} onClick={() => {close(); onEdit();}}>{t('custom_palette_edit_action')}</Button>
+      <div className="mx-2 my-1 border-t border-menu-border" role="separator" />
+      <Button role="menuitem" className="block min-h-(--control-size) w-full rounded-md border-0 bg-transparent px-3 py-2 text-left text-[length:var(--menu-font-size)] text-danger-text hover:bg-menu-hover focus-visible:bg-menu-hover active:bg-menu-pressed" aria-label={t('custom_palette_delete_named', {name})}
         onClick={() => {close(); onDelete();}}>{t('custom_palette_delete_action')}</Button>
     </div>}
   </div>;

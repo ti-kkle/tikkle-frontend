@@ -66,9 +66,9 @@ export function Modal({children, onClose, label, labelledBy, variant = 'dialog',
     };
   }, [initialFocus]);
 
-  return createPortal(<div ref={scrim} style={style} className={variant === 'sheet' ? 'editor-scrim' : 'scrim'}
+  return createPortal(<div ref={scrim} style={style} className={variant === 'sheet' ? 'editor-scrim fixed inset-x-0 top-0 z-20 flex items-center justify-center overscroll-contain bg-(--color-overlay-20) px-4 py-3 min-[600px]:p-6' : 'fixed inset-0 z-20 flex items-center justify-center bg-(--color-overlay-33) p-5'}
     onClick={event => {if (event.currentTarget === event.target) onClose();}}>
-    <section ref={panel} className={variant === 'sheet' ? 'input-sheet' : 'dialog'} role="dialog" aria-modal="true"
+    <section ref={panel} className={variant === 'sheet' ? 'input-sheet flex max-h-full w-[min(var(--size-mobile-editor-width),100%)] flex-col overflow-hidden rounded-[20px] border-menu-border bg-menu-surface px-5 py-4 text-menu-text shadow-(--shadow-editor) min-[600px]:block min-[600px]:w-[min(var(--size-editor-width),100%)] min-[600px]:overflow-auto min-[600px]:px-7 min-[600px]:py-6 min-[600px]:shadow-(--shadow-bottom-sheet) min-[600px]:motion-safe:animate-[sheet-appear_0.18s_ease-out]' : 'max-h-full w-[min(var(--size-dialog-width),100%)] overflow-y-auto rounded-[20px] border-menu-border bg-menu-surface p-6 text-menu-text shadow-(--shadow-dialog) [&_h2]:mb-2 [&_h2]:text-[length:var(--font-size-18)] [&_h2]:leading-[1.5] [&_p]:text-[length:var(--font-size-14)] [&_p]:leading-[1.6] [&_p]:text-menu-muted'} role="dialog" aria-modal="true"
       aria-label={label} aria-labelledby={labelledBy} tabIndex={-1} onKeyDown={event => {
         if (event.nativeEvent.isComposing) return;
         if (event.key === 'Escape') {event.preventDefault(); event.stopPropagation(); onClose();}
