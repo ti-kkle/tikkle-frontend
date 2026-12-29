@@ -45,3 +45,25 @@
   }
 
 }
+
+/* Theme values stay in tokens/; utilities read the active semantic roles. */
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-menu-surface: var(--menu-surface);
+  --color-menu-text: var(--menu-text);
+  --color-menu-muted: var(--menu-muted);
+  --color-menu-border: var(--menu-border);
+  --color-menu-hover: var(--menu-hover);
+  --color-menu-pressed: var(--menu-pressed);
+  --color-control: var(--control-color);
+  --color-control-disabled: var(--control-disabled);
+  --color-primary-surface: var(--primary-surface);
+  --color-primary-text: var(--primary-text);
+  --color-primary-hover: var(--primary-hover);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-text: var(--danger-text);
+  --color-danger-hover: var(--danger-hover);
+  --color-toast-surface: var(--toast-surface);
+  --color-toast-text: var(--toast-text);
+  --color-radio-selected: var(--radio-selected);
+}

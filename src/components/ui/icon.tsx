@@ -9,5 +9,5 @@ const paths = {
   pen: 'm5 18-1 6 6-1L23 10l-5-5L5 18Zm11-11 5 5'
 } as const;
 export function Icon({name}: {name: keyof typeof paths}) {
-  return <svg className="icon" viewBox="0 0 26 26" aria-hidden="true"><path d={paths[name]}/></svg>;
+  return <svg className="icon size-7 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 26 26" aria-hidden="true"><path d={paths[name]}/></svg>;
 }

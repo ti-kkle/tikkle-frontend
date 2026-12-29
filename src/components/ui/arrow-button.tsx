@@ -8,7 +8,7 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'
 }
 
 export function ArrowButton({direction, label, ...props}: Props) {
-  return <Button {...props} type="button" className="nav-arrow" aria-label={label}>
+  return <Button {...props} type="button" className="nav-arrow grid size-(--control-size) min-h-(--control-size) shrink-0 place-items-center border-0 bg-transparent p-0 text-control disabled:cursor-default disabled:text-control-disabled [&>.icon]:size-[22px] [&>.icon]:stroke-[1.6]" aria-label={label}>
     <Icon name={direction === 'previous' ? 'chevronLeft' : 'chevronRight'}/>
   </Button>;
 }

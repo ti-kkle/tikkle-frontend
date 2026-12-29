@@ -4,6 +4,7 @@ import {useRef, useState, type CSSProperties} from 'react';
 import {NextIntlClientProvider, useTranslations} from 'next-intl';
 import ko from '../../../../messages/ko.json';
 import en from '../../../../messages/en.json';
+import {NavigationGroup, NavigationValue} from '@/components/ui/navigation';
 import {Button} from '@/components/ui/button';
 import {ArrowButton} from '@/components/ui/arrow-button';
 import {Toast, useToast} from '@/components/ui/toast';
@@ -74,25 +75,25 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
 
   return <>
     <div id="app" style={style}><main className={`main ${fullView ? 'full' : ''}`}>
-      {alertKey && <p className="storage-alert" role="alert">{t(alertKey)}</p>}
+      {alertKey && <p className="mb-4 text-[length:var(--font-size-14)] text-(--color-red-600) dark:text-(--color-red-200)" role="alert">{t(alertKey)}</p>}
       <MandalartHeader year={year} title={data.title} years={store.years} readOnly={readOnly} popup={popup}
         onYear={chooseYear} onTitle={() => openEditor('annual')} onToggle={togglePopup}/>
       <div className="board-workspace">
-      {!wide && <div className="board-toolbar"><div className="sector-navigation">
-        <Button className="sector-title" disabled={full || sector === 4} onClick={() => openEditor({group: sector, index: 4})}>{sectorTitle}</Button>
-      </div><div className="view-switch" role="group" aria-label={t('view_mode')}>
-        <Button aria-pressed={full} onClick={() => {setFull(true); closePopup();}}>{t('full_view')}</Button>
-        <Button aria-pressed={!full} onClick={() => {setFull(false); closePopup();}}>{t('sector_view')}</Button>
+      {!wide && <div className="flex h-11 w-[min(100%,var(--rendered-board-width,100%))] shrink-0 items-center justify-between gap-2.5"><div className="flex min-w-0 items-center gap-0.5">
+        <Button className="m-0 line-clamp-2 max-h-11 min-h-11 min-w-0 self-center border-0 bg-transparent p-0 text-left text-base leading-[1.3] font-bold [overflow-wrap:anywhere] disabled:cursor-default disabled:opacity-100" disabled={full || sector === 4} onClick={() => openEditor({group: sector, index: 4})}>{sectorTitle}</Button>
+      </div><div className="flex h-9 w-28 shrink-0 items-center rounded-full bg-(--color-gray-110) p-[3px] dark:bg-(--color-slate-850)" role="group" aria-label={t('view_mode')}>
+        <Button className="relative h-[30px] flex-1 rounded-full border-0 bg-transparent px-1.5 py-0 text-[length:var(--font-size-12)] font-medium text-(--color-gray-500) before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[''] aria-pressed:bg-white aria-pressed:text-(--color-gray-950) aria-pressed:shadow-(--shadow-selected-control) dark:aria-pressed:bg-(--color-slate-600) dark:aria-pressed:text-white" aria-pressed={full} onClick={() => {setFull(true); closePopup();}}>{t('full_view')}</Button>
+        <Button className="relative h-[30px] flex-1 rounded-full border-0 bg-transparent px-1.5 py-0 text-[length:var(--font-size-12)] font-medium text-(--color-gray-500) before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[''] aria-pressed:bg-white aria-pressed:text-(--color-gray-950) aria-pressed:shadow-(--shadow-selected-control) dark:aria-pressed:bg-(--color-slate-600) dark:aria-pressed:text-white" aria-pressed={!full} onClick={() => {setFull(false); closePopup();}}>{t('sector_view')}</Button>
       </div></div>}
       <GoalGrid data={data} year={year} full={fullView} sector={sector} onSwipe={moveSector} onCell={(group, index) => {
         if (fullView && !wide) {setSector(group); setFull(false); closePopup();}
         else openEditor({group, index});
       }}/>
-      {!wide && <div className="grid-footer" aria-hidden={fullView || undefined}>{!fullView && <div className="sector-pagination nav-control">
+      {!wide && <div className="grid-footer" aria-hidden={fullView || undefined}>{!fullView && <NavigationGroup>
         <ArrowButton direction="previous" label={t('previous_sector')} onClick={() => moveSector(-1)}/>
-        <span className="sector-position nav-value" role="status" aria-live="polite" aria-atomic="true">{sector + 1} / 9</span>
+        <NavigationValue className="text-[length:var(--font-size-12)] leading-5 text-control" role="status" aria-live="polite" aria-atomic="true">{sector + 1} / 9</NavigationValue>
         <ArrowButton direction="next" label={t('next_sector')} onClick={() => moveSector(1)}/>
-      </div>}</div>}
+      </NavigationGroup>}</div>}
       </div>
       {snapshot && <Button className="shared-exit mt-4 text-sm text-neutral-500 underline" onClick={() => {location.hash = '';}}>{t('create_own')}</Button>}
       {popup === 'settings' && <SettingsPopover store={store} palette={data.palette} readOnly={readOnly}
@@ -115,7 +116,7 @@ function EditorApp({store, update, updateYear, restore, blocked, error, snapshot
         }
         return saved;
       }}/>
-      <footer className="site-footer">
+      <footer className="mt-0 flex shrink-0 flex-col items-center justify-center gap-0.5 pt-3 text-center text-[length:var(--font-size-10)] leading-[14px] text-(--color-gray-450) min-[600px]:row-start-4 min-[600px]:self-end min-[600px]:p-0 [&>small]:[font-size:inherit] [&>small]:whitespace-nowrap [&>a]:text-inherit [&>a]:no-underline [&>a:hover]:underline [&>a:focus-visible]:outline-[3px] [&>a:focus-visible]:outline-offset-[3px] [&>a:focus-visible]:outline-(--color-focus-blue)">
         <small>© {new Date().getFullYear()} tikkle. All rights reserved.</small>
         <a href="mailto:0123suh@gmail.com">0123suh@gmail.com</a>
       </footer>

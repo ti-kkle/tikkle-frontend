@@ -1,91 +1,7 @@
 /* Shared component styles. Import order is defined in ../workspace.css. */
 @layer components {
 
-  .editor-scrim {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 20;
-    background: var(--color-overlay-20);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    overscroll-behavior: contain;
-  }
-
-  .input-sheet {
-    background: var(--color-white);
-    width: min(var(--size-dialog-width),100%);
-    border-radius: var(--radius-24) var(--radius-24) 0 0;
-    padding: var(--space-10) var(--space-22) max(var(--space-20),env(safe-area-inset-bottom));
-    max-height: calc(100% - var(--space-16));
-    overflow-y: auto;
-    box-shadow: var(--shadow-bottom-sheet);
-  }
-
-  .sheet-handle {
-    width: var(--space-30);
-    height: var(--space-4);
-    border-radius: var(--radius-99);
-    background: var(--color-gray-175);
-    margin: 0 auto var(--space-12);
-  }
-
-  .sheet-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-16);
-  }
-
-  .sheet-header h2 {
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-500);
-    color: var(--color-gray-600);
-    margin: 0;
-    line-height: var(--line-height-1-5);
-    overflow-wrap: anywhere;
-  }
-
-  .sheet-close {
-    flex-shrink: 0;
-    background: none;
-    border: 0;
-    font-weight: var(--font-weight-300);
-    border-radius: var(--radius-circle);
-  }
-
-  .sheet-input {
-    display: block;
-    resize: none;
-    width: 100%;
-    min-height: var(--space-100);
-    max-height: var(--space-180);
-    border: 0;
-    background: none;
-    color: var(--color-gray-950);
-    outline: none;
-    line-height: var(--line-height-1-7);
-    padding: var(--space-14) 0 var(--space-18);
-    border-radius: 0;
-  }
-
-  .sheet-input::placeholder {
-    color: var(--color-gray-350);
-  }
-
-  .sheet-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-16);
-    padding-top: var(--space-12);
-    border-top: var(--space-1) solid var(--color-gray-100);
-  }
-
   @media (prefers-reduced-motion:no-preference) {
-    .input-sheet {
-      animation: sheet-appear .18s ease-out;
-    }
     @keyframes sheet-appear {
       from {
         transform: translateY(var(--space-24));
@@ -96,59 +12,6 @@
         opacity: 1;
       }
     }
-  }
-
-  .sheet-meta {
-    display: flex;
-    align-items: center;
-  }
-
-  .input-position {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sheet-done {
-    background: var(--color-gray-950);
-    color: var(--color-white);
-    border: 0;
-    border-radius: var(--radius-999);
-    padding: 0 var(--space-22);
-    font-size: var(--font-size-13);
-  }
-
-  .sheet-done:hover {
-    background: var(--color-gray-800);
-  }
-
-  .input-position {
-    text-align: center;
-  }
-
-  .sheet-meta {
-    gap: 0;
-    transform: translateX(var(--offset-back-navigation));
-  }
-
-  .input-position {
-    min-width: var(--space-36);
-    letter-spacing: 0;
-  }
-
-  .subtitle {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-  }
-
-  .title-pencil {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .title-pencil .icon {
-    width: var(--space-13);
-    height: var(--space-13);
-    stroke-width: 1.6;
   }
 
   .cell.sector-label {
@@ -168,10 +31,6 @@
     border-radius: var(--radius-4);
   }
 
-  .sector-position {
-    margin-top: var(--space-12);
-  }
-
   .grid-footer {
     position: relative;
     grid-template-columns: var(--space-44) 1fr var(--space-44);
@@ -179,14 +38,6 @@
     min-height: var(--space-44);
     margin-top: var(--space-12);
     padding: 0 var(--space-2);
-  }
-
-  .grid-footer .sector-position {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-    justify-self: center;
-    align-self: center;
   }
 
   .full .grid-footer {
